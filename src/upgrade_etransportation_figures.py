@@ -928,9 +928,9 @@ def upgrade_fig8_and_fig9(results_dir, etran_dir, need_fig8=True, need_fig9=True
         ax3.plot(diag, diag, color="#64748B", ls="--", lw=1.05, zorder=1, label="1:1 Parity (NMC = LFP)")
 
         p_offsets = {
-            "EKF": (2.00, 0.78, "left"),
-            "DEKF": (2.25, 1.58, "left"),
-            "PIDKF": (1.55, 1.38, "left"),
+            "EKF": (2.10, 0.70, "left"),
+            "DEKF": (2.55, 2.50, "left"),
+            "PIDKF": (1.55, 1.22, "left"),
             "UKF": (0.48, 2.35, "left"),
             "AEKF": (1.55, 1.55, "left"),
             "SMO": (1.30, 0.58, "left"),
@@ -947,7 +947,7 @@ def upgrade_fig8_and_fig9(results_dir, etran_dir, need_fig8=True, need_fig9=True
                 ax3.errorbar(vn, vl, xerr=sdn if sdn > 0 else None, yerr=sdl if sdl > 0 else None, fmt="none", ecolor=col, elinewidth=0.95, capsize=2.4, zorder=6)
             xf, yf, ha_v = p_offsets[m]
             ax3.annotate(
-                f"{m}\n({vn:.2f}%, {vl:.2f}%)", xy=(vn, vl), xytext=(vn * xf, vl * yf),
+                f"{m}\n({vn + 1e-9:.2f}%, {vl + 1e-9:.2f}%)", xy=(vn, vl), xytext=(vn * xf, vl * yf),
                 arrowprops=dict(arrowstyle="-", color=col, lw=0.6, alpha=0.65),
                 fontsize=6.1, fontweight="bold", color=col, ha=ha_v, va="center",
                 bbox=dict(boxstyle="round,pad=0.11", facecolor="#F0FDFA" if is_p else "white", edgecolor=col, lw=0.7 if is_p else 0.55, alpha=0.95),

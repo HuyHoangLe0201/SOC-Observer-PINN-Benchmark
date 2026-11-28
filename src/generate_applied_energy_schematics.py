@@ -164,10 +164,10 @@ def get_applied_energy_timeline_tex():
     {\hyphenpenalty=10000\exhyphenpenalty=10000{\color{okver}\fontsize{7.2}{8.3}\selectfont\bfseries Kalman gain instability}\\[3pt]{\fontsize{6.75}{7.9}\selectfont Unshielded gradients perturb\\parameter sensitivity}};
 
 \node[anchor=center, align=center, text width=2.96cm] at (11.98, 1.38)
-    {\hyphenpenalty=10000\exhyphenpenalty=10000{\color{okgreen!85!black}\fontsize{7.2}{8.3}\selectfont\bfseries Stable all-climate BMS}\\[3pt]{\fontsize{6.75}{7.9}\selectfont Shields parameter gains across\\aging, LFP \& onboard MCUs}};
+    {\hyphenpenalty=10000\exhyphenpenalty=10000{\color{okgreen!85!black}\fontsize{7.2}{8.3}\selectfont\bfseries Stable all-climate BMS}\\[3pt]{\fontsize{6.75}{7.9}\selectfont Shields gains; tracks aging,\\LFP KACU \& onboard MCUs}};
 
 \node[anchor=center, align=center, text width=2.94cm] at (15.43, 1.38)
-    {\hyphenpenalty=10000\exhyphenpenalty=10000{\color{ink}\fontsize{7.2}{8.3}\selectfont\bfseries Future research horizons}\\[3pt]{\fontsize{6.75}{7.9}\selectfont Multi-cycle LFP capacity,\\post-Li cells \& cloud twins}};
+    {\hyphenpenalty=10000\exhyphenpenalty=10000{\color{ink}\fontsize{7.2}{8.3}\selectfont\bfseries Future research horizons}\\[3pt]{\fontsize{6.75}{7.9}\selectfont Rack HIL \& shallow LFP,\\post-Li cells \& cloud twins}};
 
 \draw[decorate, decoration={brace, amplitude=3.5pt, mirror}, draw=midgray, line width=0.55pt]
     (0.05, 0.45) -- (10.05, 0.45);
