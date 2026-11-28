@@ -1,8 +1,8 @@
 """
 Data-Driven Deep Learning Model for Battery State-of-Charge (SOC) Estimation
-Journal of Energy Storage (Elsevier)
+Applied Energy (Elsevier)
 
-Exact architecture synchronized with Section 3.5 & Appendix C.2:
+Exact architecture synchronized with Section 3.5 & Appendix B:
 - Causal sliding window X_k = [I_{k-W:k}, V_{k-W:k}, T_{k-W:k}] in R^{W x 3}, W = 30
 - 1-layer Bidirectional LSTM (D = 32 per direction -> 64-dim hidden state)
 - Temporal self-attention mechanism Eqs. (36)-(38) + MLP regressor head

@@ -1,6 +1,6 @@
 """
 Master Experiment Runner & Benchmark Orchestrator (Phases 1-5: Tier 2 Co-Simulation)
-Journal of Energy Storage (Elsevier)
+Applied Energy (Elsevier)
 
 Strict Zero-Leakage Protocol:
 - All model-based observers (EKF, AEKF, UKF, DEKF, SMO, PIDKF) initialize from

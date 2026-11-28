@@ -1,8 +1,8 @@
 """
 Model-Based Observers for Battery State-of-Charge (SOC) Estimation
-Journal of Energy Storage (Elsevier)
+Applied Energy (Elsevier)
 
-Exact Python reference implementations synchronized with Sections 3.1-3.4, Appendix A, and Appendix C.2:
+Exact Python reference implementations synchronized with Sections 3.1-3.4, Appendix A, and Appendix B:
 1. ExtendedKalmanFilter (EKF) - 3-state NMC / 4-state LFP with Joseph covariance update
 2. AdaptiveEKF (AEKF) - Sage-Husa innovation variance estimator with Joseph form
 3. UnscentedKalmanFilter (UKF) - Scaled unscented transform (7 / 9 sigma points)
@@ -206,7 +206,7 @@ class AdaptiveEKF(ExtendedKalmanFilter):
 
 class UnscentedKalmanFilter:
     """
-    Scaled Unscented Kalman Filter (UKF) with alpha_UT = 1e-3, beta_UT = 2, kappa_UT = 0 (Appendix C.2).
+    Scaled Unscented Kalman Filter (UKF) with alpha_UT = 1e-3, beta_UT = 2, kappa_UT = 0 (Appendix B).
     """
 
     def __init__(self, battery_cell, alpha_ut=1e-3, beta_ut=2.0, kappa_ut=0.0, q_cov=None, r_cov=1e-3, use_hysteresis=True):
@@ -302,7 +302,7 @@ class UnscentedKalmanFilter:
 class DualExtendedKalmanFilter:
     """
     Dual Extended Kalman Filter (DEKF) for Joint State [SOC, U1, U2 (, V_h)]^T
-    and Parameter [R_0, 1/Q_act]^T tracking (Section 3.3, Appendix C.2).
+    and Parameter [R_0, 1/Q_act]^T tracking (Section 3.3, Appendix B).
 
     Features:
     - Strictly identical fresh/nominal 100% SOH initialization (zero oracle leakage).
@@ -468,7 +468,7 @@ class DualExtendedKalmanFilter:
 class SlidingModeObserver:
     """
     Discrete Boundary-Layer Sliding Mode Observer (SMO), Eq. (34).
-    Parameters synchronized with Appendix C.2: l_smo = 0.025 V, mu = 0.020 V.
+    Parameters synchronized with Appendix B: l_smo = 0.025 V, mu = 0.020 V.
     Supports both 3-state NMC (alpha_min = 0.40 V) and 4-state LFP (alpha_min = 0.065 V).
     """
 

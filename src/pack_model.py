@@ -1,6 +1,6 @@
 """
 Series Battery Pack & Electro-Thermal-SEI Inconsistency Benchmark (Phase 9)
-Journal of Energy Storage (Elsevier)
+Applied Energy (Elsevier)
 
 Physically faithful 8S pack simulation (resolving Reviewer M1/M3 findings):
 - Interior cells (#4, #5) experience reduced convective cooling (R_th = 21.0 K/W vs. 12.5 K/W edge),

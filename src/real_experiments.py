@@ -1,6 +1,6 @@
 """
 Tier 1 Real Experimental Laboratory Validation Runner
-Journal of Energy Storage (Elsevier)
+Applied Energy (Elsevier)
 
 Runs all benchmark estimators strictly on real public cycler measurements located in NASABattery/:
 1. XJTU Batch-5 LiNi0.5Co0.2Mn0.3O2 (NMC532, 2.00 Ah nominal, 2.5-4.2 V) Random Walk Dynamic Cycles:

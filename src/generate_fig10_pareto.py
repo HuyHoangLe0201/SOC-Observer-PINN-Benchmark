@@ -1,6 +1,6 @@
 """
 Pareto Efficiency & Embedded Resource Frontier (Fig. 10)
-Journal of Energy Storage (Elsevier)
+Applied Energy (Elsevier)
 
 Strictly data-driven from executed CSV outputs:
   - results/table8_embedded_profiling.csv (Analytical ARMv7E-M cycles, latency, RAM, Flash)

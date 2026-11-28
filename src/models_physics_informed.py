@@ -1,8 +1,8 @@
 """
 Physics-Informed Neural Network (PINN-SOC) for Battery State-of-Charge Estimation
-Journal of Energy Storage (Elsevier)
+Applied Energy (Elsevier)
 
-Exact architecture synchronized with Section 3.6 & Appendix C.2:
+Exact architecture synchronized with Section 3.6 & Appendix B:
 - 4-layer [64, 64, 32] GELU MLP operating strictly causally on shift-invariant telemetry
   u_k = [I_k, V_{t,k}, T_k, dV_{t,k}/dt, SOH_{latched,k}]^T (5 inputs) -> dual heads (SOC_hat, V_pol_hat).
 - Enforces:

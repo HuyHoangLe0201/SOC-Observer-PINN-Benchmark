@@ -1,6 +1,6 @@
 """
 Unified Benchmark Engine (Tier 2 Calibrated Co-Simulation)
-Journal of Energy Storage (Elsevier)
+Applied Energy (Elsevier)
 
 Strict fairness & zero-leakage guarantees:
 1. All model-based observers (EKF, AEKF, UKF, DEKF, SMO, PIDKF) start from IDENTICAL

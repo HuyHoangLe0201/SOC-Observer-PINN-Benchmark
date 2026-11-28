@@ -1,6 +1,6 @@
 """
 Advanced Benchmarks Runner: Phases 6, 7 & 10 (Tier 2 Calibrated Co-Simulation)
-Journal of Energy Storage (Elsevier)
+Applied Energy (Elsevier)
 
 Executes strictly fair, zero-leakage multi-seed benchmarks:
 - Phase 6: Cross-Chemistry NMC vs. LFP Comparison on IDENTICAL unseen UDDS & FUDS

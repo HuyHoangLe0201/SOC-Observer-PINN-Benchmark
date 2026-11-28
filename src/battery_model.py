@@ -1,14 +1,14 @@
 """
 Electro-Thermal-Aging 2nd-Order Dual Polarization (2-RC) Battery Cell Models
-Journal of Energy Storage (Elsevier)
+Applied Energy (Elsevier)
 
-Single Source of Truth synchronized strictly with Table 10 (Appendix C.1) and Eqs. (1)-(22):
+Single Source of Truth synchronized strictly with Table 13 (Appendix B) and Eqs. (1)-(22):
 1. BatteryCellNMC: 2.00 Ah NMC-class cell (3-state [SOC, U1, U2], strictly monotonic 5th-order OCV).
 2. BatteryCellLFP: 2.30 Ah LFP-class cell (4-state [SOC, U1, U2, V_h], flat plateau + ZOH dynamic hysteresis).
 
 Both models incorporate:
 - Piecewise cold/warm Arrhenius scaling of ohmic, polarization, and usable capacity parameters.
-- Semi-empirical SOH degradation multipliers matching Table 10.
+- Semi-empirical SOH degradation multipliers matching Table 13.
 - Lumped electro-thermal energy balance ODE (C_th * dT/dt = Q_gen - (T - T_amb) / R_th).
 """
 
@@ -17,7 +17,7 @@ import numpy as np
 
 class BatteryCellNMC:
     """
-    Nickel Manganese Cobalt (NMC) 2-RC Equivalent Circuit Model calibrated to Table 10.
+    Nickel Manganese Cobalt (NMC) 2-RC Equivalent Circuit Model calibrated to Table 13.
     Nominal Capacity: 2.00 Ah, OCV range: [3.212 V, 4.197 V].
     """
 
@@ -37,14 +37,14 @@ class BatteryCellNMC:
         self.dt = float(dt)
         self.thermal_coupled = bool(thermal_coupled)
 
-        # Baseline fresh-cell ECM parameters at T_ref = 25 degC (Table 10)
+        # Baseline fresh-cell ECM parameters at T_ref = 25 degC (Table 13)
         self.r0_base = 0.035    # Ohm (35.0 mOhm)
         self.r1_base = 0.015    # Ohm (15.0 mOhm), tau_1 = 24.0 s
         self.c1_base = 1600.0   # F
         self.r2_base = 0.025    # Ohm (25.0 mOhm), tau_2 = 112.5 s
         self.c2_base = 4500.0   # F
 
-        # Piecewise Arrhenius constants (Appendix C.1)
+        # Piecewise Arrhenius constants (Appendix B)
         self.gas_constant = 8.314
         self.t_ref_k = 298.15
         self.ea_r0_cold = 20500.0
@@ -55,14 +55,14 @@ class BatteryCellNMC:
         self.ea_q = 3200.0
         self.kappa_t_hot = 0.0015
 
-        # Semi-empirical SOH degradation multipliers (Table 10 / Appendix C.1)
+        # Semi-empirical SOH degradation multipliers (Table 13 / Appendix B)
         self.kappa_r0 = 2.50
         self.kappa_r1 = 7.50
         self.kappa_r2 = 4.00
         self.gamma_c1 = 1.25
         self.gamma_c2 = 0.78
 
-        # Lumped thermal parameters (Appendix C.1)
+        # Lumped thermal parameters (Appendix B)
         self.c_th = 35.8  # J/K
         self.r_th = 12.5  # K/W
 
@@ -126,7 +126,7 @@ class BatteryCellNMC:
         return float(max(0.05, np.polyval(deriv_coeffs, s)))
 
     def get_entropic_coeff(self, soc):
-        # Negative over most of discharge, inverting sign above z > 0.75 (Appendix C.1)
+        # Negative over most of discharge, inverting sign above z > 0.75 (Appendix B)
         if soc > 0.75:
             return +0.08e-3
         return -0.065e-3
@@ -165,7 +165,7 @@ class BatteryCellNMC:
 
 class BatteryCellLFP:
     """
-    LiFePO4 (LFP) 4-State Equivalent Circuit Model calibrated to Table 10.
+    LiFePO4 (LFP) 4-State Equivalent Circuit Model calibrated to Table 13.
     Nominal/Calibrated Capacity: 2.30 Ah, OCV range: [2.000 V, 3.600 V].
     Includes strictly monotonic analytical LFP OCV and ZOH dynamic hysteresis Eq. (18).
     """
@@ -186,14 +186,14 @@ class BatteryCellLFP:
         self.dt = float(dt)
         self.thermal_coupled = bool(thermal_coupled)
 
-        # Baseline fresh-cell ECM parameters at T_ref = 25 degC (Table 10)
+        # Baseline fresh-cell ECM parameters at T_ref = 25 degC (Table 13)
         self.r0_base = 0.022    # Ohm (22.0 mOhm)
         self.r1_base = 0.012    # Ohm (12.0 mOhm), tau_1 = 37.5 s
         self.c1_base = 3125.0   # F
         self.r2_base = 0.018    # Ohm (18.0 mOhm), tau_2 = 144.0 s
         self.c2_base = 8000.0   # F
 
-        # Piecewise Arrhenius constants matching Appendix C.1
+        # Piecewise Arrhenius constants matching Appendix B
         self.gas_constant = 8.314
         self.t_ref_k = 298.15
         self.ea_r0_cold = 20500.0
@@ -204,18 +204,18 @@ class BatteryCellLFP:
         self.ea_q = 3200.0
         self.kappa_t_hot = 0.0015
 
-        # Semi-empirical SOH degradation multipliers (Table 10 / Appendix C.1)
+        # Semi-empirical SOH degradation multipliers (Table 13 / Appendix B)
         self.kappa_r0 = 2.50
         self.kappa_r1 = 7.50
         self.kappa_r2 = 5.00
         self.gamma_c1 = 1.00
         self.gamma_c2 = 0.875
 
-        # Lumped thermal parameters (Appendix C.1)
+        # Lumped thermal parameters (Appendix B)
         self.c_th = 65.2  # J/K
         self.r_th = 8.4   # K/W
 
-        # Dynamic hysteresis parameters (Eqs. 17-18, Table 10)
+        # Dynamic hysteresis parameters (Eqs. 17-18, Table 13)
         self.beta_hyst = 45.0   # Dimensionless SOC transition factor beta
         self.m0_hyst = 0.030    # Hysteresis envelope magnitude M_0 = 30.0 mV
         self.v_hyst = 0.0

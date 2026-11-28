@@ -1,6 +1,6 @@
 """
 Publication-Quality Visualization Generator (Unified Q1 Editorial Design System)
-Journal of Energy Storage (Elsevier)
+Applied Energy (Elsevier)
 
 Generates 600-DPI PNG + lossless vector PDF figures synchronized across
 results/, manuscript/, and submission_journal_of_energy_storage/:

@@ -1,6 +1,6 @@
 """
 Battery Dataset Compatibility & Sample Trajectory Loader
-Journal of Energy Storage (Elsevier)
+Applied Energy (Elsevier)
 
 Note on Dataset Provenance:
 - Primary Tier 1 public cycler experiments in this benchmark run directly on on-disk

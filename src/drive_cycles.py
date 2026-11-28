@@ -1,6 +1,6 @@
 """
 Standard Electric Vehicle & Energy Storage Drive Cycles
-Journal of Energy Storage (Elsevier)
+Applied Energy (Elsevier)
 
 Generates standardized dynamic current profiles for:
 - UDDS (Urban Dynamometer Driving Schedule)

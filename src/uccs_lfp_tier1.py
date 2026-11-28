@@ -1,6 +1,6 @@
 """
 Tier 1 Public LiFePO4 (LFP) Experimental Validation Runner
-eTransportation (Elsevier) Branch
+Applied Energy (Elsevier)
 
 Evaluates zero-leakage SOC estimation on real Arbin BT2000 & Cincinnati Sub-Zero
 thermal-chamber tests of commercial A123 ANR26650M1-B (2.58 Ah) LFP cylindrical

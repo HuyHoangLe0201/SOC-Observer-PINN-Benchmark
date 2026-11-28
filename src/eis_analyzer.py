@@ -1,12 +1,12 @@
 """
 Electrochemical Impedance Spectroscopy (EIS) Fitting & Aging Consistency Analyzer (Phase 8)
-Journal of Energy Storage (Elsevier)
+Applied Energy (Elsevier)
 
 Features:
 1. Direct Nonlinear Least-Squares (scipy.optimize.least_squares) Randles-CPE fitting on
    real experimental NASA Ames PCoE EIS spectra (B0007 / B0006, 0.1 Hz - 5 kHz, 39 frequencies)
    across aging checkpoints, reporting fitted parameters, +/-1-sigma uncertainty, and RMS fit error.
-2. Unit-consistent model visualization linked to Table 10 (mOhm and mF*s^(alpha-1)), clarifying
+2. Unit-consistent model visualization linked to Table 13 (mOhm and mF*s^(alpha-1)), clarifying
    the ms-scale interfacial semicircle vs. 24-s ECM macroscopic polarization branch.
 """
 
@@ -108,7 +108,7 @@ def generate_eis_figures_and_tables():
 
     # Plot 2-panel Figure 8 (Fig 10 in paper):
     # (a) Real NASA B0006 Experimental Nyquist Data vs Randles-CPE Least-Squares Fit
-    # (b) Unit-Consistent Table 10 Plant Aging Law Impedance Trajectory (mOhm & mF*s^(alpha-1))
+    # (b) Unit-Consistent Table 13 Plant Aging Law Impedance Trajectory (mOhm & mF*s^(alpha-1))
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.2, 4.6), gridspec_kw={"wspace": 0.26})
 
     colors = ["#15803D", "#D97706", "#DC2626"]
@@ -126,7 +126,7 @@ def generate_eis_figures_and_tables():
     ax1.grid(True)
     style_legend(ax1.legend(loc="upper left", fontsize=6.6, ncol=1))
 
-    # Panel (b): Plant Aging Consistency Check (Table 10 NMC: R0: 35 -> 52.5 mOhm, R1=Rct: 15 -> 37.5 mOhm)
+    # Panel (b): Plant Aging Consistency Check (Table 13 NMC: R0: 35 -> 52.5 mOhm, R1=Rct: 15 -> 37.5 mOhm)
     # Using strict consistent SI units: R in Ohm, Q_cpe = 0.564e-3 * (1 - 1.25*deg) F*s^(alpha-1) = 0.564 mF*s^(alpha-1)
     freqs_sim = np.logspace(-1.8, 6.0, 500)  # 16 mHz to 1 MHz so full semicircle touches R0=35 mOhm
     omega_sim = 2.0 * np.pi * freqs_sim
@@ -135,7 +135,7 @@ def generate_eis_figures_and_tables():
                           (0.80, "End-of-Life (80% SOH)", "#DC2626")]:
         deg = 1.0 - soh
         r0_ohm = 0.035 * (1.0 + 2.5 * deg)      # 35.0 -> 52.5 mOhm
-        rct_ohm = 0.015 * (1.0 + 7.5 * deg)     # 15.0 -> 37.5 mOhm (Table 10 R1!)
+        rct_ohm = 0.015 * (1.0 + 7.5 * deg)     # 15.0 -> 37.5 mOhm (Table 13 R1!)
         q_cpe_si = (0.564e-3) * (1.0 - 1.25 * deg)
         sigma_w_si = 2.8e-3 / np.sqrt(soh)
         z_sim = randles_cpe_model([r0_ohm, rct_ohm, q_cpe_si, 0.94, sigma_w_si], omega_sim) * 1000.0
