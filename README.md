@@ -26,6 +26,7 @@ Every observer initializes blindly from fresh room-temperature calibration ($100
   - **XJTU Batch-5** (NMC532 dynamic Random Walk, fresh & $\sim 86\text{--}87\%$ aged)
   - **NASA Ames PCoE** ($\text{LiCoO}_2$ aging, $43^\circ\text{C}$ high-rate, $4^\circ\text{C}$ cold discharge, and \texttt{B0006} broadband EIS diagnostics)
   - **UCCS Commercial \texttt{A123 ANR26650M1-B}** (EV LFP across $12\text{C}$ UDDS regen, FSAE, HwyCol, NYCC, reduced-capacity `A003`, and $-15^\circ\text{C}\text{--}35^\circ\text{C}$ thermal extremes)
+  - **Multi-Cycle KACU Extension:** Causal Knee-Anchored Capacity Update (`PIDKFKACU`, opt-in `use_kacu=True`) evaluated on sequential `A003`/`A004` UCCS runs and $12$-cycle progressive LFP fade ($100\% \to 78\%$ SOH at $25^\circ\text{C}$ and $0^\circ\text{C}$)
 
 ---
 
@@ -37,6 +38,7 @@ Every observer initializes blindly from fresh room-temperature calibration ($100
   - **XJTU NMC532:** Leads all $4/4$ held-out runs (**$0.233\%\text{--}1.602\%$**).
   - **NASA Ames $\text{LiCoO}_2$:** Cuts $4^\circ\text{C}$ cold collapse error $11.7\times\text{--}14.5\times$ (**$1.344\%\text{--}1.346\%$** vs.\ `15.752%–19.545%` DEKF), explained physically by $+73.8\%$ $R_{\text{ct}}$ escalation (`22.37 -> 38.89 mOhm`) in \texttt{B0006} Randles--CPE+L EIS fits.
   - **UCCS Commercial LFP:** Leads $6/8$ profiles (`0.398%` at $+15^\circ\text{C}$, `0.729%` at $+35^\circ\text{C}$) and cuts **$-15^\circ\text{C}$ deep-freeze error $38\times$** vs.\ DEKF (**$0.635\pm 0.027\%$** vs.\ `24.354%`).
+- **Multi-Cycle KACU Resolution on Aged LFP:** Activating the causal Knee-Anchored Capacity Update (`PIDKFKACU`, `use_kacu=True`) cuts Cycle-2 `78.2%`-capacity `A003` error $3.7\times$ (**`6.139% -> 1.663%`**, $\hat{Q} = 2.062\;\mathrm{Ah}$ vs.\ `2.015 Ah` true), slashes sequential `A004` $30^\circ\text{C}$ errors to **`0.210%` (`HwyCol`) / `0.365%` (`NYCC`)**, and maintains **$\le 0.772\%$ RMSE** across $12$ progressive fade cycles ($100\% \to 78\%$ SOH at $25^\circ\text{C}$; `1.801%` vs.\ `6.291%` reset at $0^\circ\text{C}$).
 - **Pack SOP Safety & Bare-Metal ANSI-C99 MCU Readiness:** Distributed 8S PIDKF protects weakest cell `#4` above anode copper dissolution (**$2.735\;\mathrm{V} > 2.50\;\mathrm{V}$** vs.\ `2.257 V` lumped over-dispatch, `0.423%` mean pack RMSE). Static zero-heap ANSI-C99 kernels execute in **$21.90\;\mu\mathrm{s}$** on $168\;\mathrm{MHz}$ Cortex-M4F (**$5.29\;\mu\mathrm{s}$** on Cortex-M7) with **$448\;\mathrm{B}$ RAM**, **$8,228\;\mathrm{B}$ ($8.04\;\mathrm{KB}$) Flash**, **$2,000$ FLOPs/step** ($0.35\%$ CPU load for 16 cells @ $10\;\mathrm{Hz}$), and $\le 0.00009\%$ 3,600-step `float32` parity.
 
 ---
@@ -48,8 +50,10 @@ Every observer initializes blindly from fresh room-temperature calibration ($100
 | :---: | :---: | :---: |
 | ![Timeline](results/fig1.png) | ![Observability](results/fig2.png) | ![Framework](results/fig3.png) |
 
-### 2. Cross-Chemistry Tier 1 Synthesis & 8S Pack Discharge SOP Safety
-![Cross-Chemistry Synthesis](results/fig16.png)
+### 2. Multi-Cycle LFP Capacity Tracking (`KACU`) & Cross-Chemistry Deployment Synthesis
+| Tier 2 Multi-Cycle Aging (`PIDKFKACU`) | Cross-Chemistry Tier 1 & Pack Synthesis |
+| :---: | :---: |
+| ![KACU Multi-Cycle](results/fig13.png) | ![Cross-Chemistry Synthesis](results/fig17.png) |
 
 ---
 
@@ -70,6 +74,9 @@ Every observer initializes blindly from fresh room-temperature calibration ($100
 │   ├── models_data_driven.py                    # BiLSTM with temporal self-attention
 │   ├── models_physics_informed.py               # Shift-invariant PINN-SOC & matched Unconstrained MLP
 │   ├── pidkf_hybrid.py                          # Canonical Four-Pillar PIDKF & passivity-projected SyncMLP
+│   ├── kacu.py                                  # Opt-in Multi-Cycle Knee-Anchored Capacity Update (PIDKFKACU)
+│   ├── kacu_multicycle_tier2.py                 # 12-cycle LFP aging benchmark (25 C & 0 C, 100% -> 78% SOH)
+│   ├── kacu_uccs_lfp.py                         # Tier 1 causal sequential UCCS LFP KACU validation (A003/A004)
 │   ├── export_c_weights.py                      # Exports Seed-42 C weights, checks float32 parity, Table 8
 │   ├── pack_model.py                            # 8S series pack SOP & weakest-cell inconsistency benchmark
 │   ├── eis_analyzer.py                          # Randles-CPE+L fitting on real NASA B0006 EIS spectra
@@ -97,8 +104,8 @@ Every observer initializes blindly from fresh room-temperature calibration ($100
 └── results/                                     # Verified CSVs, pure-vector PDFs & 600-DPI PNGs
     ├── table1_dynamic_udds.csv ... table9_pidkf_ablation.csv
     ├── tier1_xjtu_random_walk.csv, tier1_nasa_thermal_aging.csv, tier1_uccs_lfp_ev.csv
-    ├── eis_nasa_b0006_fit.csv, pack_sop_safety_summary.csv
-    └── fig1.pdf/.png ... fig16.pdf/.png
+    ├── eis_nasa_b0006_fit.csv, pack_sop_safety_summary.csv, kacu_tier2_multicycle.csv, kacu_uccs_lfp.csv
+    └── fig1.pdf/.png ... fig17.pdf/.png
 ```
 
 ---
@@ -106,7 +113,7 @@ Every observer initializes blindly from fresh room-temperature calibration ($100
 ## 🚀 Reproducibility Commands
 
 ```bash
-# 1. Verify all 16 synced figures & summarize all 15 verified CSV tables:
+# 1. Verify all 17 synced figures & summarize all 17 verified CSV tables:
 python -u run_all_benchmarks.py
 
 # 2. Re-run Tier 1 XJTU Batch-5, NASA PCoE, & UCCS A123 LFP laboratory experiments:
@@ -122,7 +129,9 @@ python -u src/export_c_weights.py
 
 # 5. Re-run NASA B0006 EIS Randles-CPE+L fit & 8S series pack SOP benchmark:
 python -u src/eis_analyzer.py
-python -u src/pack_model.py
+# 6. Re-run optional Multi-Cycle KACU LFP validation (Tier 1 UCCS & Tier 2 12-cycle fade):
+python -u src/kacu_uccs_lfp.py
+python -u src/kacu_multicycle_tier2.py
 ```
 
 ---

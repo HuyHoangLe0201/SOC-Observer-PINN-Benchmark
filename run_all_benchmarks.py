@@ -23,7 +23,7 @@ def print_banner():
 def verify_reproducible_assets(ws):
     results_dir = os.path.join(ws, "results")
 
-    expected_figs = [(f"fig{i}", (".pdf", ".png")) for i in range(1, 17)]
+    expected_figs = [(f"fig{i}", (".pdf", ".png")) for i in range(1, 18)]
 
     expected_csvs = [
         "table1_dynamic_udds.csv",
@@ -41,9 +41,11 @@ def verify_reproducible_assets(ws):
         "tier1_xjtu_random_walk.csv",
         "tier1_nasa_thermal_aging.csv",
         "tier1_uccs_lfp_ev.csv",
+        "kacu_tier2_multicycle.csv",
+        "kacu_uccs_lfp.csv",
     ]
 
-    print("[1/3] Verifying Generated Benchmark Figures (16 PDF + 16 PNG in results/)...")
+    print("[1/3] Verifying Generated Benchmark Figures (17 PDF + 17 PNG in results/)...")
     all_ok = True
     for base, exts in expected_figs:
         missing = []
@@ -81,6 +83,7 @@ def summarize_from_csvs(ws):
         ("TIER 1A: XJTU Batch-5 Held-Out NMC532 Dynamic Random Walk", "tier1_xjtu_random_walk.csv"),
         ("TIER 1B: NASA Ames PCoE Aging & Thermal Extremes", "tier1_nasa_thermal_aging.csv"),
         ("TIER 1C: UCCS A123 ANR26650M1-B Real LFP EV Validation", "tier1_uccs_lfp_ev.csv"),
+        ("KACU EXTENSION (Tier 1): Multi-Cycle Real UCCS LFP (A003 & A004)", "kacu_uccs_lfp.csv"),
     ]
     print("\n[3/3] Dynamic CSV Benchmark Summary (Single Source of Truth):")
     for title, fname in sections:
