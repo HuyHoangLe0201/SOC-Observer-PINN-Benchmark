@@ -1,6 +1,6 @@
 """
 Synchronized Vector Schematics (Figs. 1-3) for Applied Energy (Elsevier) matching
-the Canonical Four-Pillar PIDKF-v14 architecture:
+the Canonical Four-Pillar PIDKF architecture:
   - Fig. 1: Paradigm timeline & Four-Pillar PIDKF positioning across EV & BESS BMS.
   - Fig. 2: (a) Coupled electro-thermal-aging dynamics, (b) Orthogonal scale &
             Butler-Volmer 2-RC + hysteresis circuit, (c) OCV slope & observability.
@@ -317,19 +317,19 @@ def get_applied_energy_mechanism_tex(data):
     (8.94, 4.14) rectangle (9.48, 4.62);
 \node[font=\fontsize{7.2}{8.0}\selectfont, text=okblue] at (9.21, 4.38) {$V_{h,k}$};
 
-\draw[ink, line width=0.6pt] (9.48, 4.38) -- (9.70, 4.38);
-\fill[ink!8, rounded corners=0.8pt] (9.73, 4.07) rectangle (10.55, 4.63);
+\draw[ink, line width=0.6pt] (9.48, 4.38) -- (9.58, 4.38);
+\fill[ink!8, rounded corners=0.8pt] (9.61, 4.07) rectangle (10.67, 4.63);
 \draw[okgreen, dashed, line width=0.65pt, rounded corners=0.8pt, top color=okgreen!16, bottom color=okgreen!3]
-    (9.70, 4.10) rectangle (10.52, 4.66);
-\node[font=\fontsize{6.8}{7.8}\selectfont, text=okgreen!85!black] at (10.11, 4.38) {$g_{\text{reg}}\delta\hat{V}_k$};
+    (9.58, 4.10) rectangle (10.64, 4.66);
+\node[font=\fontsize{5.6}{6.5}\selectfont, text=okgreen!85!black] at (10.11, 4.38) {$g_{\text{reg},k}c_{\text{NN},k}$};
 
-\draw[ink, line width=0.6pt] (10.52, 4.38) -- (10.90, 4.38);
+\draw[ink, line width=0.6pt] (10.64, 4.38) -- (10.90, 4.38);
 \draw[ink, line width=0.6pt] (6.12, 2.98) -- (10.90, 2.98);
 \draw[ink, line width=0.6pt, fill=white] (10.90, 4.38) circle (1.5pt);
 \draw[ink, line width=0.6pt, fill=white] (10.90, 2.98) circle (1.5pt);
 \node[font=\fontsize{6.6}{7.2}\selectfont] at (10.90, 4.60) {$+$};
 \node[font=\fontsize{6.6}{7.2}\selectfont] at (10.90, 2.77) {$-$};
-\node[font=\fontsize{7.6}{8.6}\selectfont] at (11.12, 3.68) {$V_{t,k}$};
+\node[font=\fontsize{7.6}{8.6}\selectfont] at (11.12, 3.68) {$V_k$};
 
 \fill[okblue!5]  (5.78, 1.78) rectangle (11.24, 2.38);
 \fill[lightbg]   (5.78, 1.18) rectangle (11.24, 1.78);
@@ -342,15 +342,15 @@ def get_applied_energy_mechanism_tex(data):
 
 \draw[okblue, line width=1.1pt] (5.84, 2.08) -- (6.18, 2.08);
 \node[anchor=west, font=\fontsize{6.3}{7.3}\selectfont] at (6.26, 2.08)
-    {\textbf{Scale manifold} $\hat{\boldsymbol{\theta}}_k = [s_{\Omega,k}, (s_{\text{pol},k}), 1/\hat{Q}_k]^\top$};
+    {\textbf{Scale manifold} $\hat{\boldsymbol{\theta}}_k = [s_{\Omega,k}, (s_{\text{pol},k}), 1/\hat{Q}_k]^T$};
 
 \draw[ink!75, line width=1.1pt] (5.84, 1.48) -- (6.18, 1.48);
 \node[anchor=west, font=\fontsize{6.3}{7.3}\selectfont] at (6.26, 1.48)
-    {\textbf{States} $\hat{\mathbf{x}}_k = [z_k, U_{1,k}, U_{2,k}, V_{h,k}]^\top$; $\tilde{R}_i = s_{\text{pol}}f_{\text{BV}}R_i$};
+    {\textbf{States} $\hat{\mathbf{x}}_k = [z_k, U_{1,k}, U_{2,k}, V_{h,k}]^T$; $\tilde{R}_i = s_{\text{pol}}f_{\text{BV}}R_i$};
 
 \draw[okgreen, dashed, line width=0.75pt, fill=okgreen!12] (5.84, 0.78) rectangle (6.18, 0.98);
 \node[anchor=west, font=\fontsize{6.3}{7.3}\selectfont] at (6.26, 0.88)
-    {\textbf{Gated residual} $g_{\text{reg}}\delta\hat{V}_{\text{NN},k}$ ($I_k\,\delta\hat{V}_{\text{NN},k} \le 0$)};
+    {\textbf{Gated residual} $\delta\hat{V}_{t,\text{comp},k}\!=\!g_{\text{reg},k}c_{\text{NN},k}$ ($I_k c_{\text{NN},k}\!\le\!0$)};
 
 % PANEL (c): OCV slope & LFP observability
 \node[anchor=south west, font=\fontsize{8.0}{9.4}\selectfont] at (11.65, 5.45)
@@ -482,16 +482,16 @@ def get_applied_energy_framework_tex():
     at (4.18, 4.82) {Pillars II--III: Dual KF};
 
 \node[bblk, text width=3.24cm, minimum height=0.92cm] (sfilt) at (6.30, 3.55)
-    {\hyphenpenalty=10000\exhyphenpenalty=10000\textbf{State Filter (Secant / OU)}\\{\fontsize{6.75}{7.8}\selectfont $\hat{\mathbf{x}}_k = [z_k,\; U_{1,k},\; U_{2,k},\; V_{h,k}]^\top$}};
+    {\hyphenpenalty=10000\exhyphenpenalty=10000\textbf{State Filter (Secant / OU)}\\{\fontsize{6.75}{7.8}\selectfont $\hat{\mathbf{x}}_k = [z_k,\; U_{1,k},\; U_{2,k},\; V_{h,k}]^T$}};
 \node[bblk, text width=3.24cm, minimum height=0.80cm] (pfilt) at (6.30, 2.20)
-    {\hyphenpenalty=10000\exhyphenpenalty=10000\textbf{Faradaic Scale Filter}\\{\fontsize{6.75}{7.8}\selectfont $\hat{\boldsymbol{\theta}}_k = [s_{\Omega,k},\; (s_{\text{pol},k}),\; 1/\hat{Q}_k]^\top$}};
+    {\hyphenpenalty=10000\exhyphenpenalty=10000\textbf{Faradaic Scale Filter}\\{\fontsize{6.75}{7.8}\selectfont $\hat{\boldsymbol{\theta}}_k = [s_{\Omega,k},\; (s_{\text{pol},k}),\; 1/\hat{Q}_k]^T$}};
 
 \draw[{Stealth[length=1.15mm]}-{Stealth[length=1.15mm]}, line width=0.6pt, draw=okblue]
     (pfilt.north) -- (sfilt.south);
 
 \draw[arr] (cell.east) -- (sfilt.west);
 \node[anchor=south, align=center, font=\fontsize{6.8}{7.9}\selectfont]
-    at (3.10, 3.64) {Measured\\$I_k,\; T_k,\; V_{t,k}$};
+    at (3.10, 3.64) {Measured\\$I_k,\; T_k,\; V_k$};
 
 % 3. Dashed stage container: Pillars I & IV Voltage Predictor & Passivity
 \shade[top color=okgreen!7, bottom color=lightbg!50, draw=ink!60, dashed, line width=0.55pt, rounded corners=1.5pt]
@@ -506,7 +506,7 @@ def get_applied_energy_framework_tex():
     {\hyphenpenalty=10000\exhyphenpenalty=10000\textbf{SyncMLP (257 Params)}\\{\fontsize{6.55}{7.6}\selectfont $[6\!\to\!16\!\to\!8\!\to\!1]$ GELU}};
 
 \node[nblk, text width=2.36cm, minimum height=0.80cm] (pass) at (12.86, 2.20)
-    {\hyphenpenalty=10000\exhyphenpenalty=10000\textbf{BV Clamp \& Gate}\\{\fontsize{6.55}{7.6}\selectfont $I_k\delta\hat{V}\!\le\!0,\;\; g_{\text{reg}}(T_k,s_\Omega)$}};
+    {\hyphenpenalty=10000\exhyphenpenalty=10000\textbf{BV Clamp \& Gate}\\{\fontsize{6.55}{7.6}\selectfont $I_k c_{\text{NN},k}\!\le\!0,\;\; g_{\text{reg}}(T_k,s_\Omega)$}};
 
 \begin{pgfonlayer}{bg}
     \foreach \nd in {cell, sfilt, pfilt, phys, nn, pass} {
@@ -523,7 +523,7 @@ def get_applied_energy_framework_tex():
 \fill[okgreen] (8.33, 3.55) circle (1.2pt);
 
 \node[anchor=center, align=center, inner sep=1pt, font=\fontsize{6.3}{7.3}\selectfont, text=ink]
-    (nnin) at (11.42, 1.41) {Normalized features $\tilde{\mathbf{u}}_k = [I_k,\; T_k,\; \hat{z}_{\text{ocv},k}^-,\; \hat{U}_{1,2,k}^-,\; \hat{R}_{0,\text{rel},k}]^\top$};
+    (nnin) at (11.42, 1.41) {Normalized features $\tilde{\mathbf{u}}_k = [I_k,\; T_k,\; \hat{z}_{\text{ocv},k}^-,\; \hat{U}_{1,2,k}^-,\; \hat{R}_{0,\text{rel},k}]^T$};
 \draw[-{Stealth[length=1.1mm]}, line width=0.55pt, draw=okgreen] (10.08, 1.56) -- (nn.south);
 \draw[arr, draw=okgreen] (nn.east) -- (pass.west);
 
@@ -540,7 +540,7 @@ def get_applied_energy_framework_tex():
 \filldraw[fill=white, draw=ink, line width=0.55pt] (15.30, 3.55) circle (0.205);
 \node at (15.30, 3.55) {\usebox{\sigmasym}};
 \draw[arr] (13.12, 3.55) -- (15.04, 3.55);
-\node[anchor=south, font=\fontsize{7.0}{8.0}\selectfont] at (14.08, 3.63) {$\hat{V}_{t,k}$};
+\node[anchor=south, font=\fontsize{7.0}{8.0}\selectfont] at (14.08, 3.63) {$\hat{V}_{t,k}^-$};
 \node[font=\fontsize{6.8}{7.8}\selectfont] at (14.90, 3.71) {$-$};
 \node[font=\fontsize{6.8}{7.8}\selectfont] at (15.68, 3.71) {$+$};
 
@@ -559,12 +559,12 @@ def get_applied_energy_framework_tex():
 \draw[arr, dashed, draw=okblue] (4.38, 2.20) -- (pfilt.west);
 \fill[okblue] (4.38, 2.20) circle (1.2pt);
 \node[anchor=center, fill=white, inner sep=2pt, font=\fontsize{6.55}{7.5}\selectfont, text=okblue]
-    at (10.12, 0.86) {\textbf{Innovation $e_k = V_{t,k} - \hat{V}_{t,k}$}: State $\mathbf{C}_{x,k}$ adds gated Clarke $\lambda_J w_{\text{sp}} g_{\text{reg}}\mathbf{J}_{\text{NN}}$;\; Parameter $\mathbf{C}_{\theta,k}$ shielded via $\mathbf{C}_{x,\text{phys}}$};
+    at (10.12, 0.86) {\textbf{Innovation $e_k = V_k - \hat{V}_{t,k}^-$}: State $\mathbf{C}_{x,k}$ adds gated Clarke $\lambda_J w_{\text{sp}} g_{\text{reg}}\mathbf{J}_{\text{NN}}$;\; Parameter $\mathbf{C}_{\theta,k}$ shielded via $\mathbf{C}_{x,\text{phys}}$};
 
 % 7. Measured terminal voltage rail
 \draw[arr] (cell.south) -- (1.07, 0.40) -- (15.92, 0.40) -- (15.92, 3.55) -- (15.56, 3.55);
 \node[anchor=center, fill=white, inner sep=2pt, font=\fontsize{6.9}{8.0}\selectfont]
-    at (8.40, 0.40) {Measured terminal voltage $V_{t,k}$};
+    at (8.40, 0.40) {Measured terminal voltage $V_k$};
 
 \end{tikzpicture}
 \end{document}
