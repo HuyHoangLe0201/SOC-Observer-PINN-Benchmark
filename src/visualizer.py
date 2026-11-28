@@ -102,7 +102,7 @@ def plot_tracking_and_errors(data, results, save_path="../results/fig3.png"):
 
     ax2.set_xlabel("Time (minutes)")
     ax2.set_ylabel("SOC Error (%)")
-    ax2.set_title(r"(b) Estimation Error Residuals ($e_k = \hat{s}_k - s_k$) & RMSE Summary", loc="left", fontweight="bold")
+    ax2.set_title(r"(b) SOC Estimation Error ($e_{z,k} = \hat{z}_k - z_k$) & RMSE Summary", loc="left", fontweight="bold")
     ax2.grid(True)
     ax2.set_xlim(0.0, 60.5)
     ax2.set_ylim(min(min_err_val - 1.2, -3.5), max(max_err_val * 1.38 + 2.5, 8.0))

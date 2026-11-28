@@ -1,12 +1,11 @@
 """
-Flagship eTransportation (Elsevier) Visual Suite Upgrade Generator (fig3 through fig13)
-
-Writes upgraded 600-DPI PNG + lossless vector PDF figures STRICTLY into
-submission_etransportation/ ONLY, preserving manuscript/, results/, and
-submission_journal_of_energy_storage/ (JES) 100% untouched.
+Publication Figure Suite Generator
+==================================
+Regenerates high-resolution vector PDF and 600-DPI PNG benchmark figures
+for the benchmark suite.
 
 Usage:
-    python -u src/upgrade_etransportation_figures.py            # all fig3..fig13
+    python -u src/upgrade_etransportation_figures.py            # all figures
     python -u src/upgrade_etransportation_figures.py fig4 fig7   # selective rerun
 """
 
@@ -633,7 +632,7 @@ def upgrade_fig13(results_dir, etran_dir):
 
     drop_cold = (1.0 - y_c[6] / max(y_c[0], 1e-3)) * 100.0
     ax2.annotate(
-        f"PIDKF-v14 Cold+Aged:\n{y_c[6]:.2f}% (−{drop_cold:.0f}% vs EKF)",
+        f"Full PIDKF (Cold + Aged):\n{y_c[6]:.2f}% (−{drop_cold:.0f}% vs EKF)",
         xy=(6.0, y_c[6] + sd_c[6] + 0.15), xytext=(4.15, max(float(np.max(y_c)) * 0.68, 9.5)),
         arrowprops=dict(arrowstyle="->", color=PALETTE["PIDKF"], lw=1.05),
         fontsize=6.9, fontweight="bold", color=PALETTE["PIDKF"], ha="center",
@@ -748,7 +747,7 @@ def upgrade_fig3_and_fig6(etran_dir, need_fig3=True, need_fig6=True):
 
         ax2.set_xlabel("Time (minutes)")
         ax2.set_ylabel("SOC Error (%)")
-        ax2.set_title(r"(b) Estimation Error Residuals ($e_k = \hat{s}_k - s_k$) & RMSE Summary", loc="left", fontweight="bold")
+        ax2.set_title(r"(b) SOC Estimation Error ($e_{z,k} = \hat{z}_k - z_k$) & RMSE Summary", loc="left", fontweight="bold")
         ax2.grid(True)
         ax2.set_xlim(0.0, 60.5)
         ax2.set_ylim(-10.8, 14.5)
