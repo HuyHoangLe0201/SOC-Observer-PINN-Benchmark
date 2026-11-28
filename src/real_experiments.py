@@ -31,7 +31,7 @@ import torch.optim as optim
 import nasa_data
 from models_data_driven import BiLSTMAttentionSOC
 from models_physics_informed import PINNSOCModel
-from pidkf_hybrid import ResidualCompensatorMLP, build_feature_vector
+from pidkf_hybrid import PIDKFv14Observer, train_sync_mlp
 
 XJTU_BATCH5_DIR = os.environ.get(
     "XJTU_BATCH5_DIR",
@@ -237,24 +237,32 @@ def run_all_real_experiments():
             sk = np.clip(1.0 - (np.cumsum(ik) / 3600.0) / q_true, 0.0, 1.0)
             train_cycles_a.append((ik, vk, tk, sk, q_true / q_init_1))
 
-    # Build PIDKF causal residual dataset on Batch A
-    from models_model_based import DualExtendedKalmanFilter
-    X_pid, Y_pid, I_pid = [], [], []
-    b_X, b_Y, p_X, p_S, p_I, p_V, p_SOH = [], [], [], [], [], [], []
+    # Build PIDKF-v14 closed-loop SyncMLP dataset on Batch A + neural baseline datasets
+    xjtu_trajs = [(ik, vk, sk, tk, False) for ik, vk, tk, sk, _ in train_cycles_a]
+    make_x = lambda fn=None: PIDKFv14Observer(
+        xjtu_nom_cell,
+        nn_fwd=fn,
+        decouple_pol=False,
+        alpha_2p_mult=1.0,
+        use_secant=True,
+        i_bv=1.0 * xjtu_nom_cell.q_nominal,
+        p0_z_25=1e-3,
+        p0_z_cold=1e-3,
+        q_z_25=2e-7,
+        q_z_cold=2e-7,
+        r_v=4e-3,
+        sigma_nn=0.0 if fn is None else 0.010,
+        p0_theta=np.diag([0.5, 4e-3]),
+        q_theta=np.diag([1e-5, 4e-8]),
+        r_theta=1e-2,
+        k_dep=2.5,
+        z_dep=0.05,
+        rth_dep_mult=4.0,
+    )
+
+    b_X, b_Y, p_X, p_S = [], [], [], []
     seq_len = 30
     for ik, vk, tk, sk, soh_c in train_cycles_a:
-        dekf_a = DualExtendedKalmanFilter(xjtu_nom_cell, p0_theta=np.diag([1e-3, 1e-2]), q_theta=np.diag([1e-7, 1e-6]))
-        dekf_a.reset(sk[0])
-        for k in range(len(ik)):
-            _, xp, r0p, _ = dekf_a.predict_state_prior(ik[k])
-            dekf_a.step(ik[k], vk[k])
-            v_ecm_ref = xjtu_nom_cell.get_ocv(sk[k]) - ik[k] * r0p - xp[1, 0] - xp[2, 0]
-            dv_res = vk[k] - v_ecm_ref
-            X_pid.append(build_feature_vector(ik[k], tk[k], xp[0, 0], xp[1, 0], xp[2, 0], r0p, "NMC"))
-            Y_pid.append(np.clip(dv_res, -0.15, 0.15))
-            I_pid.append(ik[k])
-
-        # Features for BiLSTM & PINN
         dv_dt = np.diff(vk, prepend=vk[0])
         fb = np.stack([ik / 5.0, (vk - 3.7) / 0.5, (tk - 25.0) / 25.0], axis=-1)
         fp = np.stack([ik / 5.0, (vk - 3.7) / 0.5, (tk - 25.0) / 25.0, dv_dt / 0.05, np.full_like(ik, soh_c)], axis=-1)
@@ -263,12 +271,7 @@ def run_all_real_experiments():
             b_Y.append(sk[j + seq_len - 1])
             p_X.append(fp[j : j + seq_len])
             p_S.append(sk[j : j + seq_len])
-            p_I.append(ik[j : j + seq_len])
-            p_V.append(vk[j : j + seq_len])
 
-    X_pid_t = torch.tensor(np.array(X_pid, dtype=np.float32))
-    Y_pid_t = torch.tensor(np.array(Y_pid, dtype=np.float32))
-    I_pid_t = torch.tensor(np.array(I_pid, dtype=np.float32))
     B_X = torch.tensor(np.array(b_X, dtype=np.float32))
     B_Y = torch.tensor(np.array(b_Y, dtype=np.float32))
     P_X = torch.tensor(np.array(p_X, dtype=np.float32))
@@ -276,24 +279,25 @@ def run_all_real_experiments():
 
     # Evaluate across 5 seeds on strictly held-out XJTU Batch B cells: RW_battery-3 & RW_battery-4 (Fresh & Aged ~86% SOH)
     seeds = (42, 43, 44, 45, 46)
-    pid_models, bilstm_models, pinn_models = [], [], []
+    pid_fwds = train_sync_mlp(
+        make_x,
+        xjtu_trajs,
+        xjtu_nom_cell,
+        seeds,
+        kappa_0=0.015,
+        kappa_1=0.022,
+        i_max=6.0,
+        scale_out=0.25,
+        lr=1e-2,
+        epochs=300,
+        clip_y=0.15,
+        stride=3,
+    )
+    bilstm_models, pinn_models = [], []
     mse = nn.MSELoss()
     for s in seeds:
         torch.manual_seed(s)
         np.random.seed(s)
-        pm = ResidualCompensatorMLP(kappa_0=0.015, kappa_1=0.022, i_max=6.0)
-        opt = optim.AdamW(pm.parameters(), lr=1e-2, weight_decay=1e-5)
-        for _ in range(300):
-            opt.zero_grad()
-            raw = pm.raw_output(X_pid_t)
-            vmax = pm.kappa_0 + pm.kappa_1 * torch.clamp(torch.abs(I_pid_t), max=pm.i_max)
-            pred = torch.clamp(raw, -vmax, vmax)
-            loss = torch.mean((pred - Y_pid_t) ** 2) + 0.5 * torch.mean(torch.relu(torch.abs(raw) - vmax) ** 2 + (torch.relu(I_pid_t * pred) ** 2))
-            loss.backward()
-            opt.step()
-        pm.eval()
-        pid_models.append(pm)
-
         bm = BiLSTMAttentionSOC(input_dim=3, hidden_dim=32, num_layers=1)
         opt_b = optim.AdamW(bm.parameters(), lr=2e-3, weight_decay=1e-4)
         for _ in range(25):
@@ -332,13 +336,17 @@ def run_all_real_experiments():
         sk = np.clip(1.0 - (np.cumsum(ik) / 3600.0) / q_true, 0.0, 1.0)
         soh_true = q_true / q_i
 
-        # Deterministic observers once + 5-seed PIDKF
+        # Deterministic observers once + 5-seed PIDKF-v14
         base_res = eval_observers_real(xjtu_nom_cell, ik, vk, sk, tk, pidkf_nn=None)
         pid_rmses, pid_maxes = [], []
-        for pm in pid_models:
-            r = eval_observers_real(xjtu_nom_cell, ik, vk, sk, tk, pidkf_nn=pm)
-            pid_rmses.append(r["PIDKF"][0])
-            pid_maxes.append(r["PIDKF"][1])
+        n_steps = len(ik)
+        for fn in pid_fwds:
+            ob = make_x(fn)
+            ob.reset(sk[0], t0_c=float(tk[0]))
+            est_p = np.array([ob.step(ik[k], vk[k], float(tk[k]))[0] for k in range(n_steps)])
+            err_p = (est_p - sk) * 100.0
+            pid_rmses.append(float(np.sqrt(np.mean(err_p ** 2))))
+            pid_maxes.append(float(np.max(np.abs(err_p))))
 
         fb = np.stack([ik / 5.0, (vk - 3.7) / 0.5, (tk - 25.0) / 25.0], axis=-1)
         X_bw = torch.tensor(np.array([fb[j - seq_len + 1 : j + 1] for j in range(seq_len - 1, len(ik))], dtype=np.float32))
@@ -408,42 +416,72 @@ def run_all_real_experiments():
         q_cap = float(q_ah[-1])
         return i_u, v[gidx], tp[gidx], np.clip(1.0 - q_ah / q_cap, 0.0, 1.0), q_cap, float(c.ambient_temperature)
 
-    X_np, Y_np, I_np = [], [], []
+    nasa_trajs = []
     for sub, cid, d_idx in [
         ("1. BatteryAgingARC-FY08Q4", "B0005", 0),
         ("1. BatteryAgingARC-FY08Q4", "B0005", 110),
         ("3. BatteryAgingARC_25-44", "B0029", 5),
         ("6. BatteryAgingARC_53_54_55_56", "B0053", 5),
     ]:
-        ik, vk, tk, sk, q_c, _ = load_nasa_extra_dis(sub, cid, d_idx)
-        dekf_n = DualExtendedKalmanFilter(nasa_nom_cell, p0_theta=np.diag([1e-3, 1e-2]), q_theta=np.diag([1e-7, 1e-6]))
-        dekf_n.reset(sk[0])
-        for k in range(len(ik)):
-            _, xp, r0p, _ = dekf_n.predict_state_prior(ik[k])
-            dekf_n.step(ik[k], vk[k])
-            v_ecm = nasa_nom_cell.get_ocv(sk[k]) - ik[k] * r0p - xp[1, 0] - xp[2, 0]
-            X_np.append(build_feature_vector(ik[k], tk[k], xp[0, 0], xp[1, 0], xp[2, 0], r0p, "NMC"))
-            Y_np.append(np.clip(vk[k] - v_ecm, -0.15, 0.15))
-            I_np.append(ik[k])
+        ik, vk, tk, sk, _, _ = load_nasa_extra_dis(sub, cid, d_idx)
+        nasa_trajs.append((ik, vk, sk, tk, False))
 
-    X_npt = torch.tensor(np.array(X_np, dtype=np.float32))
-    Y_npt = torch.tensor(np.array(Y_np, dtype=np.float32))
-    I_npt = torch.tensor(np.array(I_np, dtype=np.float32))
-    nasa_pids = []
-    for s in seeds:
-        torch.manual_seed(s)
-        pm_n = ResidualCompensatorMLP(kappa_0=0.015, kappa_1=0.025, i_max=6.0)
-        opt_n = optim.AdamW(pm_n.parameters(), lr=1e-2, weight_decay=1e-5)
-        for _ in range(300):
-            opt_n.zero_grad()
-            raw = pm_n.raw_output(X_npt)
-            vmax = pm_n.kappa_0 + pm_n.kappa_1 * torch.clamp(torch.abs(I_npt), max=pm_n.i_max)
-            pred = torch.clamp(raw, -vmax, vmax)
-            loss = torch.mean((pred - Y_npt) ** 2) + 0.5 * torch.mean(torch.relu(torch.abs(raw) - vmax) ** 2 + (torch.relu(I_npt * pred) ** 2))
-            loss.backward()
-            opt_n.step()
-        pm_n.eval()
-        nasa_pids.append(pm_n)
+    r_dc_05 = nasa_nom_cell.r0_base + nasa_nom_cell.r1_base + nasa_nom_cell.r2_base
+    b53_i, b53_v, b53_s, b53_t = nasa_trajs[3][:4]
+    inv_53 = 1.0 / (b53_t[0] + 273.15) - 1.0 / (24.3 + 273.15)
+    gq_n = float(-np.log((np.sum(b53_i) / 3600.0) / nasa_nom_cell.q_nominal) / inv_53)
+    m53 = (b53_i > 1.0) & (b53_s > 0.4) & (b53_s < 0.9)
+    zst53 = 1.0 - (1.0 - b53_s[m53]) * ((np.sum(b53_i) / 3600.0) / nasa_nom_cell.q_nominal)
+    r_dc_53 = float(np.median((np.array([nasa_nom_cell.get_ocv(z) for z in zst53]) - b53_v[m53]) / b53_i[m53]))
+    gr_cold_n = float(np.log(r_dc_53 / r_dc_05) / inv_53)
+
+    b29_i, b29_v, b29_s, b29_t = nasa_trajs[2][:4]
+    m29 = (b29_i > 1.0) & (b29_s > 0.3) & (b29_s < 0.9)
+    r_dc_29 = float(np.median((np.array([nasa_nom_cell.get_ocv(z) for z in b29_s[m29]]) - b29_v[m29]) / b29_i[m29]))
+    gr_hot_n = float(np.log(max(r_dc_29 / r_dc_05, 0.3)) / (1.0 / (b29_t[0] + 273.15) - 1.0 / (24.3 + 273.15)))
+
+    make_n = lambda fn=None: PIDKFv14Observer(
+        nasa_nom_cell,
+        nn_fwd=fn,
+        decouple_pol=False,
+        alpha_2p_mult=1.0,
+        use_secant=True,
+        i_bv=1.0 * nasa_nom_cell.q_nominal,
+        gamma_r_cold=gr_cold_n,
+        gamma_r_hot=gr_hot_n,
+        gamma_q=gq_n,
+        t_ref_c=24.3,
+        stoich_cold_lam=1.0,
+        cold_thresh_c=16.0,
+        hot_thresh_c=34.0,
+        p0_z_25=4e-3,
+        p0_z_cold=5e-4,
+        q_z_25=1e-6,
+        q_z_cold=1.5e-7,
+        r_v=1e-3,
+        sigma_nn=0.0 if fn is None else 0.010,
+        p0_theta=np.diag([0.5, 8e-3]),
+        q_theta=np.diag([1e-5, 3e-7]),
+        r_theta=1e-2,
+        k_dep=3.0,
+        z_dep=0.06,
+        rth_dep_mult=6.0,
+        cold_mlp_atten=1.0,
+    )
+    nasa_fwds = train_sync_mlp(
+        make_n,
+        nasa_trajs,
+        nasa_nom_cell,
+        seeds,
+        kappa_0=0.015,
+        kappa_1=0.025,
+        i_max=6.0,
+        scale_out=0.25,
+        lr=1e-2,
+        epochs=300,
+        clip_y=0.15,
+        stride=1,
+    )
 
     nasa_rows = []
     for lbl, sub, cid, d_idx in [
@@ -455,7 +493,13 @@ def run_all_real_experiments():
     ]:
         ik, vk, tk, sk, q_c, amb = load_nasa_extra_dis(sub, cid, d_idx)
         base_r = eval_observers_real(nasa_nom_cell, ik, vk, sk, tk, pidkf_nn=None)
-        p_rmses = [eval_observers_real(nasa_nom_cell, ik, vk, sk, tk, pidkf_nn=pm)["PIDKF"][0] for pm in nasa_pids]
+        p_rmses = []
+        n_steps = len(ik)
+        for fn in nasa_fwds:
+            ob = make_n(fn)
+            ob.reset(sk[0], t0_c=float(tk[0]))
+            est_p = np.array([ob.step(ik[k], vk[k], float(tk[k]))[0] for k in range(n_steps)])
+            p_rmses.append(float(np.sqrt(np.mean(((est_p - sk) * 100.0) ** 2))))
         nasa_rows.append({
             "NASA Cell & Condition": lbl,
             "Q_usable (Ah)": round(q_c, 3),

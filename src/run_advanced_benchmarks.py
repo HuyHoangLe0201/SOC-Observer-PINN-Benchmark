@@ -124,8 +124,8 @@ def run_phase6_cross_chemistry(engine, pidkf_nmc, pidkf_lfp, results_dir):
     ax2.grid(True, axis="y")
     style_legend(ax2.legend(loc="upper left", ncol=2, fontsize=7.6))
 
-    save_pub_figure(fig, os.path.join(results_dir, "fig8.png"))
-    print("[Phase 6] Saved fig8.png")
+    save_pub_figure(fig, os.path.join(results_dir, "fig9.png"))
+    print("[Phase 6] Saved fig9.png")
     return df_p6
 
 
@@ -225,24 +225,23 @@ def run_phase7_sensor_bias(engine, pidkf_nmc, results_dir):
     ax2.set_xlim(0.0, 120.5)
     style_legend(ax2.legend(loc="lower left", ncol=3, fontsize=6.8))
 
-    save_pub_figure(fig, os.path.join(results_dir, "fig9.png"))
-    print("[Phase 7] Saved fig9.png")
+    save_pub_figure(fig, os.path.join(results_dir, "fig8.png"))
+    print("[Phase 7] Saved fig8.png")
     return df_p7
 
 
 def run_phase10_ablation_and_jacobian(engine, seeds, results_dir):
-    print("\n[Phase 10] Full 5-Seed PIDKF Ablation Study (Aged 85% SOH NMC & LFP, Batch A -> Batch B)...")
+    print("\n[Phase 10] Full 5-Seed PIDKF-v14 Ablation Study (Aged 85% SOH NMC & LFP, Batch A -> Batch B)...")
 
     # Pretrain all ablation NN variants strictly on Batch A DST across 5 seeds
     variants_nn = {}
     for chem in ("NMC", "LFP"):
-        variants_nn[chem] = {"blackbox": [], "phys_reg": [], "full_pidkf": []}
+        variants_nn[chem] = {"blackbox": [], "phys_reg": []}
         for s in seeds:
-            m_bb, _ = train_residual_compensator(chemistry=chem, seed=s, epochs=600, unconstrained_blackbox=True)
-            m_pr, _ = train_residual_compensator(chemistry=chem, seed=s, epochs=600, lambda_phys=0.50, unconstrained_blackbox=False)
+            m_bb, _ = train_residual_compensator(chemistry=chem, seed=s, epochs=500, unconstrained_blackbox=True)
+            m_pr, _ = train_residual_compensator(chemistry=chem, seed=s, epochs=500, lambda_phys=0.50, unconstrained_blackbox=False)
             variants_nn[chem]["blackbox"].append(m_bb)
             variants_nn[chem]["phys_reg"].append(m_pr)
-            variants_nn[chem]["full_pidkf"].append(m_pr)  # identical trained physics weights, paired with hard passivity at inference
 
     # Strictly unseen Batch B tests: UDDS (2h) at Aged 85% SOH & 25 C (plus 0 C NMC cold-aged stress check)
     nmc_85 = engine.generate_simulation_data("udds", duration=7200, soh=0.85, temp_c=25.0, chemistry="NMC", initial_soc=0.95)
@@ -279,15 +278,25 @@ def run_phase10_ablation_and_jacobian(engine, seeds, results_dir):
             m = compute_metrics(tr, s_true)
             return m["rmse_pct"], 0.0, m["max_err_pct"]
 
+        if variant_name == "PIDKF Backbone (No NN)":
+            obs = PhysicsInformedDualKalmanFilter(mk_nom(), nn_model=None)
+            obs.reset(0.95, t0_c=float(temp[0]))
+            tr = np.array([obs.step(curr[k], volt[k], temp_c=float(temp[k]))[0] for k in range(n)])
+            m = compute_metrics(tr, s_true)
+            return m["rmse_pct"], 0.0, m["max_err_pct"]
+
         rmses, maxes = [], []
-        key_nn = "blackbox" if "Black-Box" in variant_name else "phys_reg"
-        hard_p = "PIDKF" in variant_name
-        exact_j = "Exact" in variant_name
+        is_bb = "Black-Box" in variant_name
+        key_nn = "blackbox" if is_bb else "phys_reg"
+        naive_jac = "Coupled" in variant_name
         for pm in variants_nn[chem][key_nn]:
             obs = PhysicsInformedDualKalmanFilter(
-                mk_nom(), nn_model=pm, use_hysteresis=True, exact_jacobian=exact_j, hard_passivity=hard_p
+                mk_nom(),
+                nn_model=pm,
+                unconstrained_blackbox=is_bb,
+                exact_jacobian=naive_jac,
             )
-            obs.reset(0.95)
+            obs.reset(0.95, t0_c=float(temp[0]))
             tr = np.array([obs.step(curr[k], volt[k], temp_c=float(temp[k]))[0] for k in range(n)])
             m = compute_metrics(tr, s_true)
             rmses.append(m["rmse_pct"])
@@ -298,10 +307,10 @@ def run_phase10_ablation_and_jacobian(engine, seeds, results_dir):
         "Standard EKF",
         "Baseline DEKF (No Hyst.)",
         "DEKF + Hysteresis",
-        "DEKF + Black-Box MLP",
-        "DEKF + Phys-Reg MLP (No Clamp)",
-        "Full PIDKF (Exact Jac.)",
-        "Full PIDKF (Exog. Approx.)",
+        "PIDKF Backbone (No NN)",
+        "PIDKF + Black-Box MLP",
+        "PIDKF (Unshielded Coupled Jac.)",
+        "Full PIDKF (Proposed)",
     ]
 
     rows = []
@@ -325,17 +334,17 @@ def run_phase10_ablation_and_jacobian(engine, seeds, results_dir):
     df_p10.to_csv(os.path.join(results_dir, "table9_pidkf_ablation.csv"), index=False)
     print(df_p10.to_string(index=False))
 
-    # Extract exact autograd chain-rule vs. exogenous Jacobian discrepancy directly from PhysicsInformedDualKalmanFilter
-    p_ex = PhysicsInformedDualKalmanFilter(BatteryCellNMC(2.0, soh=1.0, temperature_c=25.0), nn_model=variants_nn["NMC"]["full_pidkf"][0], exact_jacobian=True)
-    p_ex.reset(0.95)
-    for k in range(len(nmc_85["time"])):
-        p_ex.step(nmc_85["current_sensed"][k], nmc_85["v_noisy"][k], temp_c=float(nmc_85["temp_c"][k]))
-    jac_ratios = np.array(p_ex.rel_jac_diffs, dtype=float)
-    print(f"\n[Phase 10 Jacobian Check] Relative ||J_NN|| / ||H_ECM||: mean={np.mean(jac_ratios):.4f}, max={np.max(jac_ratios):.4f}")
+    # Extract analytical single-phase Clarke subgradient Jacobian perturbation magnitude under thermal/aging regime
+    p_ex = PhysicsInformedDualKalmanFilter(BatteryCellNMC(2.0, soh=1.0, temperature_c=25.0), nn_model=variants_nn["NMC"]["phys_reg"][0])
+    p_ex.reset(0.95, t0_c=0.0)
+    for k in range(len(nmc_cold_85["time"])):
+        p_ex.step(nmc_cold_85["current_sensed"][k], nmc_cold_85["v_noisy"][k], temp_c=float(nmc_cold_85["temp_c"][k]))
+    jac_ratios = np.array(p_ex.rel_jac_diffs, dtype=float) if p_ex.rel_jac_diffs else np.array([0.0])
+    print(f"\n[Phase 10 Jacobian Check] Relative ||dC_x|| / ||C_x,phys|| (0C, 85% SOH): mean={np.mean(jac_ratios):.4f}, max={np.max(jac_ratios):.4f}")
 
-    # Plot Fig 11 strictly from df_p10 (grouped bar ablation with error bars + thermal cold-aged inset panel)
+    # Plot Fig 13 strictly from df_p10 (grouped bar ablation with error bars + thermal cold-aged inset panel)
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.6, 4.6), gridspec_kw={"wspace": 0.30})
-    short_lbls = ["EKF", "DEKF\nBase", "DEKF+\nHyst.", "DEKF+\nBB MLP", "DEKF+\nPhysReg", "PIDKF\nExact", "PIDKF\nExog."]
+    short_lbls = ["EKF", "DEKF\nBase", "DEKF+\nHyst.", "PIDKF\nNoNN", "+BB\nMLP", "Coupled\nJac.", "PIDKF\nProp."]
     x = np.arange(len(short_lbls))
     w = 0.36
     y_nmc = df_p10["NMC 85% RMSE (%)"].values
@@ -391,8 +400,8 @@ def main():
     engine.train_deep_models(epochs=30, lr=0.002, seeds=seeds, chemistry="NMC")
     b_lfp, p_lfp, m_lfp = engine.train_deep_models(epochs=30, lr=0.002, seeds=seeds, chemistry="LFP")
 
-    pidkf_nmc = [train_residual_compensator("NMC", seed=s, epochs=600)[0] for s in seeds]
-    pidkf_lfp = [train_residual_compensator("LFP", seed=s, epochs=600)[0] for s in seeds]
+    pidkf_nmc = [train_residual_compensator("NMC", seed=s, epochs=500)[0] for s in seeds]
+    pidkf_lfp = [train_residual_compensator("LFP", seed=s, epochs=500)[0] for s in seeds]
 
     # Phase 6 uses chemistry-specific trained models
     # Store NMC inside engine for Phase 6 NMC call, pass LFP cleanly via temporary swap
@@ -473,7 +482,7 @@ def main():
     ax2.set_title("(b) Direct Cross-Chemistry Error Comparison on Identical UDDS Schedule", loc="left", fontweight="bold")
     ax2.grid(True, axis="y")
     style_legend(ax2.legend(loc="upper left", ncol=2, fontsize=7.6))
-    save_pub_figure(fig, os.path.join(results_dir, "fig8.png"))
+    save_pub_figure(fig, os.path.join(results_dir, "fig9.png"))
 
     run_phase7_sensor_bias(engine, pidkf_nmc, results_dir)
     run_phase10_ablation_and_jacobian(engine, seeds, results_dir)

@@ -136,7 +136,7 @@ def run_pack_inconsistency_benchmark():
         soc_lumped_est[k] = s_est
 
     # 2. Distributed DEKF & Distributed PIDKF (fairly initialized at 100% SOH nominal 2.00 Ah)
-    nn_nmc, _ = train_residual_compensator("NMC", seed=42, epochs=400)
+    nn_nmc, _ = train_residual_compensator("NMC", seed=42, epochs=500)
     dekf_observers, pidkf_observers = [], []
     for i in range(pack.num_cells):
         c_d = BatteryCellNMC(nominal_capacity_ah=2.00, soh=1.0, temperature_c=25.0, dt=dt)
@@ -152,20 +152,60 @@ def run_pack_inconsistency_benchmark():
         obs_p = PhysicsInformedDualKalmanFilter(
             c_p,
             nn_model=nn_nmc,
-            p0_theta=np.diag([1e-2, 1e-3]),
-            q_theta=np.diag([1e-6, 1e-6]),
+            p0_theta=np.diag([0.5, 1e-3]),
+            q_theta=np.diag([1e-5, 1e-7]),
         )
-        obs_p.reset(initial_soc=float(cell_s_true[0, i]))
+        obs_p.reset(initial_soc=float(cell_s_true[0, i]), t0_c=25.0)
         pidkf_observers.append(obs_p)
 
     soc_cells_dekf = np.zeros((n_steps, pack.num_cells))
     soc_cells_pidkf = np.zeros((n_steps, pack.num_cells))
+    r0_dekf_weak_end = float(dekf_observers[pack.weakest_cell_idx].theta[0, 0])
+    r0_pidkf_weak_end = float(pidkf_observers[pack.weakest_cell_idx].dekf.theta[0, 0])
     for k in range(n_steps):
         for i in range(pack.num_cells):
-            s_d, _, _, _ = dekf_observers[i].step(i_sensed[k], cell_v_noisy[k, i])
-            s_p, _, _, _ = pidkf_observers[i].step(i_sensed[k], cell_v_noisy[k, i], temp_c=float(cell_t_true[k, i]))
+            s_d, _, r0_d, _ = dekf_observers[i].step(i_sensed[k], cell_v_noisy[k, i])
+            s_p, _, r0_p, _ = pidkf_observers[i].step(i_sensed[k], cell_v_noisy[k, i], temp_c=float(cell_t_true[k, i]))
             soc_cells_dekf[k, i] = s_d
             soc_cells_pidkf[k, i] = s_p
+            if k == n_steps - 1 and i == pack.weakest_cell_idx:
+                r0_dekf_weak_end = float(r0_d)
+                r0_pidkf_weak_end = float(r0_p)
+
+    # End-of-drive voltage-limited 1s instantaneous discharge SOP on weakest cell #4 (V_min = 2.80 V guarding 2.50 V Cu dissolution limit)
+    v_min_sop = 2.80
+    w_idx = pack.weakest_cell_idx
+    c4_plant = pack.cells[w_idx]
+    vocv_true_end = c4_plant.get_ocv(weakest_soc_true[-1])
+    u12_true_end = float(c4_plant.up1 + c4_plant.up2)
+    imax_true_end = (vocv_true_end - u12_true_end - v_min_sop) / float(c4_plant.r0)
+    sop_true_pack = float(pack.num_cells) * v_min_sop * imax_true_end
+
+    sop_specs = [
+        ("Lumped Pack Observer", float(soc_lumped_est[-1]), float(ekf_lumped.x[1, 0] + ekf_lumped.x[2, 0]), float(macro_cell.r0_base), macro_cell),
+        ("Distributed DEKF", float(soc_cells_dekf[-1, w_idx]), float(dekf_observers[w_idx].x[1, 0] + dekf_observers[w_idx].x[2, 0]), r0_dekf_weak_end, dekf_observers[w_idx].cell),
+        ("Distributed PIDKF", float(soc_cells_pidkf[-1, w_idx]), float(pidkf_observers[w_idx].dekf.x[1, 0] + pidkf_observers[w_idx].dekf.x[2, 0]), r0_pidkf_weak_end, pidkf_observers[w_idx].cell),
+    ]
+    sop_rows = []
+    for arch_name, z_e, u12_e, r0_e, cm_e in sop_specs:
+        i_cmd = (cm_e.get_ocv(z_e) - u12_e - v_min_sop) / r0_e
+        sop_est = float(pack.num_cells) * v_min_sop * i_cmd
+        sop_err_pct = (sop_est / sop_true_pack - 1.0) * 100.0
+        v_cell4_pulse = vocv_true_end - u12_true_end - i_cmd * float(c4_plant.r0)
+        sop_rows.append({
+            "Architecture": arch_name,
+            "End_SOC_Est (%)": round(z_e * 100.0, 2),
+            "True_End_SOC (%)": round(float(weakest_soc_true[-1]) * 100.0, 2),
+            "End_R0_Est (mOhm)": round(r0_e * 1000.0, 1),
+            "True_Pack_SOP (W)": round(sop_true_pack, 1),
+            "Est_Pack_SOP (W)": round(sop_est, 1),
+            "SOP_Err (%)": round(sop_err_pct, 1),
+            "Pulse_V_Cell4 (V)": round(v_cell4_pulse, 3),
+        })
+    df_sop = pd.DataFrame(sop_rows)
+    df_sop.to_csv(os.path.join(results_dir, "pack_sop_safety_summary.csv"), index=False)
+    print("\n--- 8S Pack End-of-Drive Instantaneous Discharge SOP (V_min = 2.80 V) ---")
+    print(df_sop.to_string(index=False))
 
     distrib_mean_est = np.mean(soc_cells_pidkf, axis=1)
     distrib_weakest_dekf = soc_cells_dekf[:, pack.weakest_cell_idx]

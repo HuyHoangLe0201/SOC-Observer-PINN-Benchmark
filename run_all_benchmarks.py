@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
 Master 1-Click Reproducibility & CSV Summary Runner
-Comparative Benchmark of State-of-Charge Observers and Physics-Informed Neural Networks
-Across Battery Aging and Thermal Regimes (Journal of Energy Storage)
+Four-Pillar Physics-Informed Dual Kalman Filtering for Multi-Chemistry
+Lithium-Ion Battery State-of-Charge Estimation Across Aging and Sub-Zero Regimes (Applied Energy)
 
 Authors: Huy Hoang Le, Kim-Anh Nguyen
 GitHub: https://github.com/HuyHoangLe0201/SOC-Observer-PINN-Benchmark
@@ -14,30 +14,16 @@ import pandas as pd
 
 
 def print_banner():
-    print("=" * 92)
-    print("   COMPREHENSIVE BENCHMARK OF STATE-OF-CHARGE OBSERVERS & PHYSICS-INFORMED NETWORKS")
-    print("                  Across Battery Aging and Thermal Regimes (J. Energy Storage)")
-    print("=" * 92)
+    print("=" * 96)
+    print("   FOUR-PILLAR PHYSICS-INFORMED DUAL KALMAN FILTER (PIDKF) & MULTI-CHEMISTRY BENCHMARK")
+    print("     Across Aging, Thermal Extremes, and Embedded MCU Constraints (Applied Energy)")
+    print("=" * 96)
 
 
 def verify_reproducible_assets(ws):
     results_dir = os.path.join(ws, "results")
 
-    expected_figs = [
-        ("fig1", (".pdf", ".png")),
-        ("fig2", (".pdf", ".png")),
-        ("fig3", (".pdf", ".png")),
-        ("fig4", (".pdf", ".png")),
-        ("fig5", (".pdf", ".png")),
-        ("fig6", (".pdf", ".png")),
-        ("fig7", (".pdf", ".png")),
-        ("fig8", (".pdf", ".png")),
-        ("fig9", (".pdf", ".png")),
-        ("fig10", (".pdf", ".png")),
-        ("fig11", (".pdf", ".png")),
-        ("fig12", (".pdf", ".png")),
-        ("fig13", (".pdf", ".png")),
-    ]
+    expected_figs = [(f"fig{i}", (".pdf", ".png")) for i in range(1, 17)]
 
     expected_csvs = [
         "table1_dynamic_udds.csv",
@@ -48,14 +34,16 @@ def verify_reproducible_assets(ws):
         "table6_cross_chemistry.csv",
         "table7_sensor_corruption.csv",
         "table7_pack_cell_inconsistency.csv",
+        "pack_sop_safety_summary.csv",
         "table8_embedded_profiling.csv",
         "table9_pidkf_ablation.csv",
         "eis_nasa_b0006_fit.csv",
         "tier1_xjtu_random_walk.csv",
         "tier1_nasa_thermal_aging.csv",
+        "tier1_uccs_lfp_ev.csv",
     ]
 
-    print("[1/3] Verifying Generated Benchmark Figures (13 PDF + 13 PNG in results/)...")
+    print("[1/3] Verifying Generated Benchmark Figures (16 PDF + 16 PNG in results/)...")
     all_ok = True
     for base, exts in expected_figs:
         missing = []
@@ -87,10 +75,12 @@ def summarize_from_csvs(ws):
         ("PHASE 1: Nominal UDDS Benchmark (Tier 2 Co-Sim, 25C, 100% SOH)", "table1_dynamic_udds.csv"),
         ("PHASE 2: Progressive Aging Degradation (Tier 2 Co-Sim, 100% -> 80% SOH)", "table2_aging_degradation.csv"),
         ("PHASE 3: Thermal Robustness (Tier 2 Co-Sim, 0C / 25C / 45C)", "table3_thermal_robustness.csv"),
+        ("PHASE 9: Distributed 8S Series Pack & SOP Safety Summary", "pack_sop_safety_summary.csv"),
         ("PHASE 10A: Analytical ARMv7E-M Sizing & Static ANSI-C99 Footprint", "table8_embedded_profiling.csv"),
         ("PHASE 10B: Tier 2 Five-Seed PIDKF Ablation (85% SOH NMC & LFP)", "table9_pidkf_ablation.csv"),
         ("TIER 1A: XJTU Batch-5 Held-Out NMC532 Dynamic Random Walk", "tier1_xjtu_random_walk.csv"),
         ("TIER 1B: NASA Ames PCoE Aging & Thermal Extremes", "tier1_nasa_thermal_aging.csv"),
+        ("TIER 1C: UCCS A123 ANR26650M1-B Real LFP EV Validation", "tier1_uccs_lfp_ev.csv"),
     ]
     print("\n[3/3] Dynamic CSV Benchmark Summary (Single Source of Truth):")
     for title, fname in sections:

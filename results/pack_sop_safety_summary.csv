@@ -1,0 +1,4 @@
+Architecture,End_SOC_Est (%),True_End_SOC (%),End_R0_Est (mOhm),True_Pack_SOP (W),Est_Pack_SOP (W),SOP_Err (%),Pulse_V_Cell4 (V)
+Lumped Pack Observer,11.94,8.78,35.0,285.9,504.8,76.6,2.257
+Distributed DEKF,8.3,8.78,55.5,285.9,285.1,-0.3,2.802
+Distributed PIDKF,9.18,8.78,51.2,285.9,312.0,9.1,2.735

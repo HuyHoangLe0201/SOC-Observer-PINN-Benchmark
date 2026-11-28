@@ -31,7 +31,7 @@ def compute_radar_scores(df1, df2, df3, df4, models_radar):
         "AEKF": 540.0,
         "DEKF": 960.0,
         "UKF": 1420.0,
-        "PIDKF": 1540.0,
+        "PIDKF": 2000.0,
         "PINN-SOC": 13500.0,
         "BiLSTM-Attn": 1680000.0,
     }
@@ -80,7 +80,7 @@ def main():
     pidkf_models = []
     print("[Runner] Training 5 seeds of PIDKF causal residual compensator on Batch A DST (NMC)...")
     for s in seeds:
-        pm, _ = train_residual_compensator(chemistry="NMC", seed=s, epochs=600)
+        pm, _ = train_residual_compensator(chemistry="NMC", seed=s, epochs=500)
         pidkf_models.append(pm)
 
     models_order = ["EKF", "AEKF", "UKF", "DEKF", "SMO", "BiLSTM-Attn", "PINN-SOC", "MLP (Unconstrained)", "PIDKF"]

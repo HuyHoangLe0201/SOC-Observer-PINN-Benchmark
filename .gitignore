@@ -62,6 +62,18 @@ Thumbs.db
 # Manuscript and journal submission files (local only, not pushed to GitHub)
 manuscript/
 submission_journal_of_energy_storage/
+submission_etransportation/
 Journal_of_Energy_Storage_Submission_Package*.zip
+eTransportation_Submission_Package*.zip
 manuscript_unformatted.pdf
+manuscript_etransportation.pdf
 Cover_Letter_Journal_of_Energy_Storage.docx
+Cover_Letter_eTransportation.docx
+generate_word_cover_letter_etransportation.py
+etran_paper1.pdf
+submission_applied_energy/
+Applied_Energy_Submission_Package*.zip
+Manuscript_Applied_Energy.pdf
+Cover_Letter_Applied_Energy.*
+Highlights_Applied_Energy.*
+src/generate_submission_docs_applied_energy.py

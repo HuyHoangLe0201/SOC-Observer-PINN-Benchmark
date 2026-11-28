@@ -307,14 +307,14 @@ def get_mechanism_tex(data):
 
 \draw[card, fill=arrhbg] (5.04, 11.38) rectangle (9.36, 13.16);
 \node[align=center, font=\fontsize{5.9}{7.2}\selectfont] at (7.20, 12.27) {
-    \textbf{Arrhenius \& Aging (Eqs.\ 9--13)}\\[2pt]
+    \textbf{Arrhenius \& Aging (Eqs.\ 9--11)}\\[2pt]
     $R_i(T,\mathrm{SOH}) = R_{i,\mathrm{nom}}\,f_{T,i}(T)$\\[2pt]
     $\times\,[1 + \kappa_{R_i}(1-\mathrm{SOH})]$
 };
 
 \draw[card, fill=capbg] (9.78, 11.38) rectangle (14.06, 13.16);
 \node[align=center, font=\fontsize{5.9}{7.2}\selectfont] at (11.92, 12.27) {
-    \textbf{Usable Capacity (Eq.\ 14)}\\[2pt]
+    \textbf{Usable Capacity (Eq.\ 11)}\\[2pt]
     $Q_{\mathrm{act}} = \mathrm{SOH}\cdot Q_{\mathrm{init}}\,f_Q(T)$\\[2pt]
     $0.890\times\,(0^\circ\mathrm{C}),\;\; 1.030\times\,(45^\circ\mathrm{C})$
 };
@@ -532,7 +532,7 @@ def get_mechanism_tex(data):
 \filldraw[fill=white, draw=black, line width=0.7pt, rounded corners=2.5pt, drop shadow={opacity=0.07, shadow xshift=0.8pt, shadow yshift=-0.8pt}]
     (7.52, 1.32) rectangle (13.86, 3.58);
 \node[font=\fontsize{6.8}{7.8}\selectfont\bfseries] at (10.69, 3.39)
-    {Eq.\ (18) Hysteresis Loop ($\beta = 45$)};
+    {Eq.\ (16) Hysteresis Loop ($\beta = 45$)};
 
 \begin{axis}[
     at={(8.46cm, 1.66cm)},
@@ -954,7 +954,7 @@ def get_framework_tex():
     $R_{\mathrm{eff},k} = R_v + \sigma_{\mathrm{NN}}^2 + \sigma_{\mathrm{approx}}^2 = 1.068\times 10^{-3}\;\mathrm{V}^2$\\[1.4pt]
     {\fontsize{5.8}{6.8}\selectfont ($R_v = 10^{-3}\;\mathrm{V}^2$,\; MLP Error $\sigma_{\mathrm{NN}} = 8.0\;\mathrm{mV}$,\; Truncation $\sigma_{\mathrm{approx}} = 2.0\;\mathrm{mV}$)}\\[2.4pt]
     \textbf{Exog.\ Decoupling:}\; $\mathbf{H}_{\mathrm{PIDKF},k}\!\approx\!\mathbf{H}_k$ \textbf{(Shields $\mathbf{K}_k$: $0.554\%$ vs.\ $1.894\%$)}\\[2.4pt]
-    \textbf{Mean-Square UUB:}\; $\limsup_{k\to\infty}\mathbb{E}[\|\mathbf{e}_k^-\|^2] \le n\bar{p} + \left(\dfrac{c\bar{A}\bar{K}\bar{\varepsilon}_{\mathrm{tot}}}{1-\rho}\right)^2 < \infty$
+    \textbf{Mean-Square UUB:}\; $\limsup_{k\to\infty}\mathbb{E}[\|\mathbf{e}_k^-\|^2] \le \left(\sqrt{n\bar{p}} + \dfrac{c\bar{A}\bar{K}\bar{\varepsilon}_{\mathrm{tot}}}{1-\rho}\right)^2 < \infty$
 };
 
 % Clean Unobstructed Bottom Feedback Return Rail (y = 8.90 -> aligned cleanly to x=6.50 return!)

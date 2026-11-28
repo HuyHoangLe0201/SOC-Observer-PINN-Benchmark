@@ -1,6 +1,6 @@
 Architecture,Target State,RMSE (%),MaxE (%),Safety Margin Risk
 Lumped Pack Observer,Mean Pack SOC,2.48,3.981,Moderate
-Distributed PIDKF,Mean Pack SOC,0.223,1.511,None (Bounded)
+Distributed PIDKF,Mean Pack SOC,0.423,1.673,None (Bounded)
 Lumped Pack Observer,Weakest Cell SOC,1.317,3.303,High (Overdischarge / Cu Dissol.)
 Distributed DEKF,Weakest Cell SOC,2.157,4.369,Transient R1/R2 Lag
-Distributed PIDKF,Weakest Cell SOC,0.544,4.228,Bounded Error
+Distributed PIDKF,Weakest Cell SOC,1.378,3.42,Bounded Error

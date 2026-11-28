@@ -47,8 +47,8 @@ def apply_pub_style():
     """Configure Matplotlib to mirror LaTeX Computer Modern + Nature/Elsevier house style."""
     plt.rcParams.update({
         "font.family": "serif",
-        "font.serif": ["CMU Serif", "Computer Modern Roman", "DejaVu Serif", "Times New Roman"],
-        "mathtext.fontset": "cm",
+        "font.serif": ["Times New Roman", "CMU Serif", "Computer Modern Roman", "DejaVu Serif"],
+        "mathtext.fontset": "stix",
         "font.size": 9.5,
         "axes.labelsize": 10.2,
         "axes.titlesize": 10.6,

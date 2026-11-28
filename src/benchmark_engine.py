@@ -373,7 +373,7 @@ class BenchmarkEngine:
             seed_metrics, seed_trajs = [], []
             for pnn in pidkf_models:
                 pidkf = PhysicsInformedDualKalmanFilter(make_nom_cell(), nn_model=pnn)
-                pidkf.reset(init_soc, p_diag=p_diag)
+                pidkf.reset(init_soc, p_diag=p_diag, t0_c=float(temps[0]))
                 traj = np.zeros(n_steps)
                 for k in range(n_steps):
                     traj[k] = pidkf.step(currents[k], voltages[k], temp_c=float(temps[k]))[0]
