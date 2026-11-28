@@ -2,8 +2,7 @@
 Publication-Quality Visualization Generator (Unified Q1 Editorial Design System)
 Applied Energy (Elsevier)
 
-Generates 600-DPI PNG + lossless vector PDF figures synchronized across
-results/, manuscript/, and submission_journal_of_energy_storage/:
+Generates 600-DPI PNG + lossless vector PDF benchmark figures in results/:
 1. Fig 1: Dynamic Drive Cycle (UDDS) Tracking & Error Residuals (with tight inset)
 2. Fig 2: Degradation Robustness across Progressive Battery Aging (SOH: 100% -> 80%)
 3. Fig 3: Thermal Robustness across Multi-Temperature Regimes (direct bar value tags)

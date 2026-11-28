@@ -12,8 +12,8 @@ Runs all benchmark estimators strictly on real public cycler measurements locate
    - Calibrated strictly on B0005 cycle 0 at 24 degC
    - Evaluated on unseen cells across thermal & aging stress:
      * B0007 (24 degC, 2A CC): Fresh (~100%) and Aged (~81% SOH, cycle 112)
-     * B0055 & B0056 (4 degC, 2A CC cold extreme, usable cold Q = 1.32-1.34 Ah vs 2.00 Ah rated)
-     * B0029 & B0030 (43 degC, 4A CC hot extreme, cycle 30 ~89% of 2.00 Ah)
+     * B0055 & B0056 (4 degC, 2A CC cold extreme, usable cold Q = 1.253-1.261 Ah vs 2.00 Ah rated)
+     * B0030 held-out test (43 degC, 4A CC hot extreme, 1.757 Ah; B0029 & B0053 in Batch A)
 """
 
 import os
