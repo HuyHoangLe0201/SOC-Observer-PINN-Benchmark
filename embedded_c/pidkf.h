@@ -1,6 +1,6 @@
 /**
  * @file pidkf.h
- * @brief Canonical Four-Pillar Physics-Informed Dual Kalman Filter (PIDKF-v14) for Embedded BMS
+ * @brief Canonical Four-Pillar Physics-Informed Dual Kalman Filter (PIDKF) for Embedded BMS
  */
 
 #ifndef PIDKF_H

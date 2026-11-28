@@ -1,6 +1,6 @@
 /**
  * @file pidkf.c
- * @brief Canonical Four-Pillar Physics-Informed Dual Kalman Filter (PIDKF-v14, ANSI-C99)
+ * @brief Canonical Four-Pillar Physics-Informed Dual Kalman Filter (PIDKF, ANSI-C99)
  * @details Allocation-free static implementation synchronizing:
  *          - Pillar I: Butler-Volmer kinetics & Batch-A Arrhenius priors
  *          - Pillar II: Faradaic |I|/Q_nom capacity process noise & physical C_theta

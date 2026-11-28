@@ -4,7 +4,7 @@ This directory provides static-memory, dynamic-allocation-free ANSI-C99 referenc
 
 - **EKF** (`ekf.h`, `ekf.c`): 3-state Extended Kalman Filter with stabilized Joseph covariance update.
 - **DEKF** (`dekf.h`, `dekf.c`): Dual EKF with Plett (2004) recurrent total-derivative sensitivity (`dx_dtheta`), immutable nominal capacity anchor `Q_init`, and rest-period innovation gating (`|I| < 10 mA`).
-- **PIDKF-v14** (`pidkf.h`, `pidkf.c`, `pidkf_weights.h`): Canonical Four-Pillar Physics-Informed Dual Kalman Filter coupling online scale & Faradaic capacity tracking with Batch-A Arrhenius priors, Empirical-Bayes startup shock + conservative Secant OCV linearization, symmetric `[19 °C, 31 °C]` regime-gated `[6 -> 16 -> 8 -> 1]` erf-GELU MLP (257 `float32` parameters = 1,028 B), and analytical Clarke subgradient Jacobian (`jac_lam = 0.5f`) in `H` while anchoring `C_theta` to physical `H_phys`.
+- **Four-Pillar PIDKF** (`pidkf.h`, `pidkf.c`, `pidkf_weights.h`): Canonical Four-Pillar Physics-Informed Dual Kalman Filter coupling online scale & Faradaic capacity tracking with Batch-A Arrhenius priors, Empirical-Bayes startup shock + conservative Secant OCV linearization, symmetric `[19 °C, 31 °C]` regime-gated `[6 -> 16 -> 8 -> 1]` erf-GELU MLP (257 `float32` parameters = 1,028 B), and analytical Clarke subgradient Jacobian (`jac_lam = 0.5f`) in `C_x` while anchoring `C_theta` to physical `C_{x,phys}`.
 
 ---
 
