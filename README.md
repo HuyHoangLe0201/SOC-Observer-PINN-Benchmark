@@ -77,7 +77,7 @@ Every observer initializes blindly from fresh room-temperature calibration ($100
 │   ├── kacu.py                                  # Opt-in Multi-Cycle Knee-Anchored Capacity Update (PIDKFKACU)
 │   ├── kacu_multicycle_tier2.py                 # 12-cycle LFP aging benchmark (25 C & 0 C, 100% -> 78% SOH)
 │   ├── kacu_uccs_lfp.py                         # Tier 1 causal sequential UCCS LFP KACU validation (A003/A004)
-│   ├── export_c_weights.py                      # Exports Seed-42 C weights, checks float32 parity, Table 8
+│   ├── export_c_weights.py                      # Exports Seed-42 C weights, checks float32 parity, table8 CSV
 │   ├── pack_model.py                            # 8S series pack SOP & weakest-cell inconsistency benchmark
 │   ├── eis_analyzer.py                          # Randles-CPE+L fitting on real NASA B0006 EIS spectra
 │   ├── benchmark_engine.py                      # Automated zero-leakage multi-phase evaluation engine
@@ -124,7 +124,7 @@ python -u src/uccs_lfp_tier1.py
 python -u src/run_experiment.py
 python -u src/run_advanced_benchmarks.py
 
-# 4. Export Seed-42 weights to embedded_c/pidkf_weights.h, verify C99 float32 parity & Table 8:
+# 4. Export Seed-42 weights to embedded_c/pidkf_weights.h, verify C99 float32 parity & table8 CSV:
 python -u src/export_c_weights.py
 
 # 5. Re-run NASA B0006 EIS Randles-CPE+L fit & 8S series pack SOP benchmark:
@@ -179,7 +179,7 @@ arm-none-eabi-gcc -std=c99 -c -O3 -mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=
 arm-none-eabi-gcc -std=c99 -c -O3 -mcpu=cortex-m4 -mfpu=fpv4-sp-d16 -mfloat-abi=hard pidkf.c -o pidkf.o -lm
 ```
 
-*(Note: Hardware `DWT->CYCCNT` timer capture on physical STM32 silicon is left for future HIL validation; Table 8 cycle counts and latencies reflect analytical instruction-level ARMv7E-M operation accounting.)*
+*(Note: Hardware `DWT->CYCCNT` timer capture on physical STM32 silicon is left for future HIL validation; `results/table8_embedded_profiling.csv` cycle counts and latencies reflect analytical instruction-level ARMv7E-M operation accounting.)*
 
 ---
 

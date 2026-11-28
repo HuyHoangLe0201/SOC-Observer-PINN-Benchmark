@@ -84,6 +84,7 @@ def summarize_from_csvs(ws):
         ("TIER 1B: NASA Ames PCoE Aging & Thermal Extremes", "tier1_nasa_thermal_aging.csv"),
         ("TIER 1C: UCCS A123 ANR26650M1-B Real LFP EV Validation", "tier1_uccs_lfp_ev.csv"),
         ("KACU EXTENSION (Tier 1): Multi-Cycle Real UCCS LFP (A003 & A004)", "kacu_uccs_lfp.csv"),
+        ("KACU EXTENSION (Tier 2): 12-Cycle Progressive LFP Fade (25C & 0C)", "kacu_tier2_multicycle.csv"),
     ]
     print("\n[3/3] Dynamic CSV Benchmark Summary (Single Source of Truth):")
     for title, fname in sections:
