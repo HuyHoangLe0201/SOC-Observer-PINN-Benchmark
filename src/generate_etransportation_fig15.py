@@ -1,6 +1,6 @@
 """
-eTransportation Synthesis Figure 15 Generator
-Produces fig15.{pdf,png} strictly for results/, manuscript/, and submission_etransportation/:
+Applied Energy / eTransportation Synthesis Figure Generator
+Produces fig17.{pdf,png} for results/ and fig16.{pdf,png} for submission_etransportation/:
   (a) Triple-Chemistry Zero-Leakage Tier 1 Cycler RMSE Heatmap (%) across XJTU NMC532,
       NASA LiCoO2, and UCCS Commercial A123 ANR26650M1-B LFP cells.
   (b) Vehicle-Level 8S EV Pack Peak Discharge SOP (V_min = 2.80 V) & Actual Weakest-Cell
@@ -268,7 +268,7 @@ def generate_fig15():
     )
     ax_sop.plot(tw, sop_data["sop_true"][mask], color="#111827", lw=1.85, label="True 8S Pack SOP", zorder=3)
     ax_sop.plot(tw, sop_data["sop_lump"][mask], color=PALETTE["EKF"], ls="--", lw=1.65, label=f"Lumped EKF ({err_lump_pct:+.1f}% End)", zorder=4)
-    ax_sop.plot(tw, sop_data["sop_dekf"][mask], color=PALETTE["DEKF"], ls="-.", lw=1.45, label=f"Dist. DEKF ({err_dekf_pct:+.1f}% End)", zorder=4)
+    ax_sop.plot(tw, sop_data["sop_dekf"][mask], color=PALETTE["DEKF"], ls="-.", lw=1.45, label=f"Dist. DEKF ({err_dekf_pct:+.1f}% End)".replace("-", "\u2212"), zorder=4)
     ax_sop.plot(tw, sop_data["sop_pid"][mask], color=PALETTE["PIDKF"], lw=1.85, label=f"Dist. PIDKF ({err_pid_pct:+.1f}% End)", zorder=5)
 
     for arr, col in [
@@ -335,8 +335,7 @@ def generate_fig15():
     )
 
     out_targets = [
-        (results_dir, "fig15"),
-        (os.path.join(ws_root, "manuscript"), "fig15"),
+        (results_dir, "fig17"),
         (os.path.join(ws_root, "submission_etransportation"), "fig16"),
     ]
     first_png, first_pdf = None, None
@@ -352,7 +351,7 @@ def generate_fig15():
             shutil.copy2(first_png, p_png)
             shutil.copy2(first_pdf, p_pdf)
     plt.close(fig)
-    print(f"[Saved] {first_pdf} & {first_png} (synced to manuscript/fig15 and submission_etransportation/fig16)")
+    print(f"[Saved] {first_pdf} & {first_png} (synced to submission_etransportation/fig16)")
 
 
 if __name__ == "__main__":
